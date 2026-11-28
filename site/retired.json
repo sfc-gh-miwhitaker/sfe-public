@@ -491,6 +491,19 @@
         "/guide-snowflake-cost-visibility/sql/budget_setup.sql",
         "/guide-snowflake-cost-visibility/sql/resource_monitors.sql"
       ]
+    },
+    "guide-horizon-context-catalog": {
+      "date": "2026-11-28",
+      "reason": "Verification lease expired; no renewal approved.",
+      "routes": [
+        "/guide-horizon-context-catalog/",
+        "/guide-horizon-context-catalog/ELI5.html",
+        "/guide-horizon-context-catalog/ELI5.md",
+        "/guide-horizon-context-catalog/README.html",
+        "/guide-horizon-context-catalog/README.md",
+        "/guide-horizon-context-catalog/docs/01-WHAT-CAN-I-DO-NOW.html",
+        "/guide-horizon-context-catalog/docs/01-WHAT-CAN-I-DO-NOW.md"
+      ]
     }
   }
 }

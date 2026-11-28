@@ -121,7 +121,6 @@ order — pick based on area of interest.
 
 **Current members:**
 
-- `guide-horizon-context-catalog` — Horizon Context, Cortex Sense, Apache Ossie, and documented vs unresolved agent security boundaries (Summit 2026)
 - `guide-cowork-easter-eggs`: status-aware CoWork feature surface: Deep Research and web research, Artifacts and shared conversations, chart policies, User Skills, Automations, MCP, document generation, user memory, mobile, and cost controls
 - `guide-snowflake-ml-lifecycle` — Snowflake ML end to end for teams evaluating against AWS:
   Feature Store, ML Jobs, Model Registry, warehouse and SPCS inference, task-graph retraining,
