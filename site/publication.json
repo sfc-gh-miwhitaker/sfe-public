@@ -17,7 +17,6 @@
   ],
   "extraFiles": [
     "guide-claude-desktop-coco/tools/generate_config.py",
-    "guide-cowork-easter-eggs/WHAT-CAN-I-DO-NOW.md",
-    "guide-snowflake-ml-lifecycle/python/reference_pipeline.py"
+    "guide-cowork-easter-eggs/WHAT-CAN-I-DO-NOW.md"
   ]
 }

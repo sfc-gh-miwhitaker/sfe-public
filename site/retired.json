@@ -504,6 +504,20 @@
         "/guide-horizon-context-catalog/docs/01-WHAT-CAN-I-DO-NOW.html",
         "/guide-horizon-context-catalog/docs/01-WHAT-CAN-I-DO-NOW.md"
       ]
+    },
+    "guide-snowflake-ml-lifecycle": {
+      "date": "2026-11-29",
+      "reason": "Verification lease expired; no renewal approved.",
+      "routes": [
+        "/guide-snowflake-ml-lifecycle/",
+        "/guide-snowflake-ml-lifecycle/ELI5.html",
+        "/guide-snowflake-ml-lifecycle/ELI5.md",
+        "/guide-snowflake-ml-lifecycle/README.html",
+        "/guide-snowflake-ml-lifecycle/README.md",
+        "/guide-snowflake-ml-lifecycle/sql/cost_drivers.sql",
+        "/guide-snowflake-ml-lifecycle/sql/lineage_audit.sql",
+        "/guide-snowflake-ml-lifecycle/sql/monitoring_queries.sql"
+      ]
     }
   }
 }

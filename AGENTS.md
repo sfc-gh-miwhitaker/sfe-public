@@ -89,9 +89,6 @@ compute rightsizing. Reading order within this path matters.
 
 **Current members (in recommended reading order):**
 
-4. `guide-snowflake-ml-lifecycle` — deployed-model cost: compute pool idle time versus service
-   scale-to-zero, warehouse inference, training, monitor refresh, storage (also in Path 6)
-
 **Belongs here if:** the guide's primary job is monitoring, alerting on, or limiting
 Snowflake credit or AI token consumption.
 
@@ -122,10 +119,6 @@ order — pick based on area of interest.
 **Current members:**
 
 - `guide-cowork-easter-eggs`: status-aware CoWork feature surface: Deep Research and web research, Artifacts and shared conversations, chart policies, User Skills, Automations, MCP, document generation, user memory, mobile, and cost controls
-- `guide-snowflake-ml-lifecycle` — Snowflake ML end to end for teams evaluating against AWS:
-  Feature Store, ML Jobs, Model Registry, warehouse and SPCS inference, task-graph retraining,
-  ML Lineage, model monitors, a serving bake-off protocol instead of parity claims, cross-cloud
-  registry patterns, and deployed-model cost drivers (also in Path 4)
 - `guide-snowflake-dashboards` — administrator rollout of Snowflake Dashboards (Open Preview):
   sharing controls, caller's-rights viewer access and per-viewer compute, artifact lifecycle
   gaps, and Legacy Dashboards upgrade (also in Path 5)
