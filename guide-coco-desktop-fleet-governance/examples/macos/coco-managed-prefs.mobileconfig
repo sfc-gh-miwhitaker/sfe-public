@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PayloadContent</key>
+	<array>
+		<dict>
+			<key>PayloadContent</key>
+			<dict>
+				<key>com.snowflake.coco</key>
+				<dict>
+					<key>Forced</key>
+					<array>
+						<dict>
+							<key>mcx_preference_settings</key>
+							<dict>
+								<key>CortexAllowedAuthMethods</key>
+								<array>
+									<string>OAUTH_AUTHORIZATION_CODE</string>
+									<string>EXTERNALBROWSER</string>
+								</array>
+								<key>CortexEnabled</key>
+								<true/>
+								<key>CortexManagedSettingsBase64</key>
+								<string>eyJ2ZXJzaW9uIjoiMS4wIiwicGVybWlzc2lvbnMiOnsiZGVueSI6WyJtY3AoKikiLCJza2lsbChyZW1vdGU6KikiXSwiZGVmYXVsdE1vZGUiOiJhbGxvdyIsImRhbmdlcm91c2x5QWxsb3dBbGwiOmZhbHNlfSwic2V0dGluZ3MiOnsiZm9yY2VOb0hpc3RvcnlNb2RlIjp0cnVlfSwidWkiOnsic2hvd01hbmFnZWRCYW5uZXIiOnRydWUsImJhbm5lclRleHQiOiJNYW5hZ2VkIGJ5IHlvdXIgb3JnYW5pemF0aW9uLiBDb0NvIGNhbm5vdCBvcGVuIHlvdXIgRG93bmxvYWRzLCBEb2N1bWVudHMsIG9yIERlc2t0b3AgZm9sZGVyczsgYXR0YWNoIGEgZmlsZSB0byBzaGFyZSBpdC4iLCJoaWRlRGFuZ2Vyb3VzT3B0aW9ucyI6dHJ1ZX0sInNxbCI6eyJkZWZhdWx0TW9kZSI6InJlYWQtb25seSIsImxvY2tNb2RlIjp0cnVlfX0=</string>
+								<key>CortexManagedSettingsBase64Enabled</key>
+								<true/>
+							</dict>
+						</dict>
+					</array>
+				</dict>
+			</dict>
+			<key>PayloadDisplayName</key>
+			<string>Cortex Code forced preferences</string>
+			<key>PayloadIdentifier</key>
+			<string>com.example.coco.managedprefs.mcx</string>
+			<key>PayloadType</key>
+			<string>com.apple.ManagedClient.preferences</string>
+			<key>PayloadUUID</key>
+			<string>5B31FAA1-94F5-4DD3-BE98-070F26D3128B</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+		</dict>
+	</array>
+	<key>PayloadDescription</key>
+	<string>Forces Cortex Code policy for the com.snowflake.coco domain: managed-settings.json embedded as base64 (no Bypass Approvals, no MCP servers, no remote skills, managed banner) and browser-based sign-in only. Regenerate CortexManagedSettingsBase64 with: cortex managed-settings encode managed-settings.json. Pair-programmed by SE Community + Cortex Code.</string>
+	<key>PayloadDisplayName</key>
+	<string>CoCo: managed policy</string>
+	<key>PayloadIdentifier</key>
+	<string>com.example.coco.managedprefs</string>
+	<key>PayloadOrganization</key>
+	<string>Example Org</string>
+	<key>PayloadRemovalDisallowed</key>
+	<true/>
+	<key>PayloadScope</key>
+	<string>System</string>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadUUID</key>
+	<string>952780FF-05D2-4C90-9CE9-8B1C67EB6439</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+</dict>
+</plist>

@@ -1,0 +1,23 @@
+{
+  "version": "1.0",
+  "permissions": {
+    "deny": [
+      "mcp(*)",
+      "skill(remote:*)"
+    ],
+    "defaultMode": "allow",
+    "dangerouslyAllowAll": false
+  },
+  "settings": {
+    "forceNoHistoryMode": true
+  },
+  "sql": {
+    "defaultMode": "read-only",
+    "lockMode": true
+  },
+  "ui": {
+    "showManagedBanner": true,
+    "bannerText": "Managed by your organization. CoCo cannot open your Downloads, Documents, or Desktop folders; attach a file to share it.",
+    "hideDangerousOptions": true
+  }
+}

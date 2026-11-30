@@ -6,7 +6,8 @@ repos:
     hooks:
       - id: detect-secrets
         args: ["--baseline", ".secrets.baseline"]
-        exclude: package-lock\.json|\.secrets\.baseline$
+        # coco-policy.reg embeds base64 of the guide's managed-settings.json, not a secret.
+        exclude: package-lock\.json|\.secrets\.baseline$|guide-coco-desktop-fleet-governance/examples/windows/coco-policy\.reg$
 
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v5.0.0
