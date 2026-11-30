@@ -28,6 +28,7 @@ Pair-programmed by SE Community + Cortex Code
 | 1 | Who gets CoCo | Role grant, per-surface limits | Snowflake | No |
 | 2 | What the agent may do in Snowflake | Restricted Session Scope, agent-aware masking, read-only SQL | Snowflake, CoCo policy | No, but check RSS per client (section 2) |
 | 3 | Which tools and approvals exist | CoCo policy (`managed-settings.json`) through MDM | CoCo client | Not when delivered through MDM; the CLI has a local escape |
+| 3b | Which workflows ship to everyone | Profiles and governed skills in the Skills Catalog | Snowflake grants | Yes; profiles and skills are guidance |
 | 4 | Where prompts and history go | Cross-region setting, history off, feedback awareness | Snowflake, CoCo policy | No |
 | 5 | What the agent sees on the laptop | macOS PPPC deny; Windows Defender and Purview | Operating system | No, on supervised and managed devices |
 | 6 | Whether controls survive tampering | Supervision, removal-disallowed profiles, HKLM policy | MDM | Only with local admin rights |
@@ -40,6 +41,7 @@ Pair-programmed by SE Community + Cortex Code
 | 2. Agent ceiling | [`examples/snowsight/02_agent_session_scope.sql`](examples/snowsight/02_agent_session_scope.sql) | Snowsight worksheet |
 | 3. Hide sensitive columns from agents | [`examples/snowsight/03_agent_aware_masking.sql`](examples/snowsight/03_agent_aware_masking.sql) | Snowsight worksheet |
 | 4. CoCo policy | [`examples/managed-settings.json`](examples/managed-settings.json), embedded in [`coco-managed-prefs.mobileconfig`](examples/macos/coco-managed-prefs.mobileconfig) or [`coco-policy.reg`](examples/windows/coco-policy.reg) | MDM |
+| 4b. Team profile and governed skill | [`examples/snowsight/05_profiles_and_skills.sql`](examples/snowsight/05_profiles_and_skills.sql), [`examples/skills/governed-sql-review/`](examples/skills/governed-sql-review/SKILL.md) | Snowsight worksheet, CoCo CLI |
 | 5. Folder deny (macOS) | [`examples/macos/coco-pppc.mobileconfig`](examples/macos/coco-pppc.mobileconfig) | MDM |
 | 6. Protect Downloads from changes (Windows) | [`examples/windows/controlled-folder-access.ps1`](examples/windows/controlled-folder-access.ps1) | Pilot device, then Intune |
 | 7. Audit | [`examples/snowsight/04_audit.sql`](examples/snowsight/04_audit.sql) | Snowsight worksheet |
@@ -65,6 +67,7 @@ flowchart TD
     acct["1. Role grant and limits"] -->|"who"| agent
     rss["2. RSS ceiling and agent masking"] -->|"what in Snowflake"| sql
     policy["3. CoCo policy via MDM"] -->|"which tools"| tools
+    prof["3b. Profiles and governed skills"] -.->|"guidance and workflows"| agent
     pppc["5. macOS PPPC deny"] -->|"which folders"| os
     agent -->|"4. prompts and responses"| model["Cortex models, cross-region setting"]
     mdm["6. MDM: supervision, removal disallowed, HKLM"] -->|"keeps in place"| policy
@@ -79,7 +82,7 @@ flowchart TD
 - **`CORTEX_USER` is granted to PUBLIC by default**, so everyone can reach CoCo until you revoke it. Revoking it also removes `AI_COMPLETE` and the other Cortex AI functions from PUBLIC; grant `CORTEX_USER` to the roles that need them first. The CoCo Admin page in Snowsight (**AI & ML » CoCo Admin**) makes the same grants and shows the SQL.
 - **Per-surface limits.** `CORTEX_CODE_CLI_DAILY_EST_CREDIT_LIMIT_PER_USER` (and the `DESKTOP` and `SNOWSIGHT` equivalents) cap CoCo's model use per user per day. `0` blocks that surface, `-1` is unlimited, and a user-level value overrides the account value. They limit CoCo, not the user's SQL from other clients.
 - **Unmanaged laptops.** No device control helps when someone signs in from a personal machine. Use your identity provider's device-compliance conditional access and a Snowflake network policy for that.
-- **A DEFAULT profile.** The same script creates `CORTEX_CODE.CONFIG.DEFAULT`, whose instructions tell the agent to stay in the project folder and ask for attachments. In testing, a CLI agent on the test account declined to read a Downloads file with this profile in place, including when the user asked directly. The documentation still calls a profile "a convenience, not a security control": users can pick another profile or none, and switching roles changes which one applies.
+- **A DEFAULT profile.** The same script creates `CORTEX_CODE.CONFIG.DEFAULT`, whose instructions tell the agent to stay in the project folder and ask for attachments. In testing, a CLI agent on the test account declined to read a Downloads file with this profile in place, including when the user asked directly. The documentation still calls a profile "a convenience, not a security control": users can pick another profile or none, and switching roles changes which one applies. Section 3b covers profiles and skills as rollout tooling.
 
 ## 2. Bound what the agent can do in Snowflake
 
@@ -119,6 +122,42 @@ The macOS profile [`coco-managed-prefs.mobileconfig`](examples/macos/coco-manage
 **Why the policy does not deny shell commands.** Shell patterns match only the first word of a command. On the test Mac, `bash(dd:*)` blocked `dd`, and `true && dd ...` ran. Deny lists reduce mistakes, not determined access. The strict alternative is `onlyAllow` with `defaultMode: "deny"` and no `bash`, which removes most of what makes CoCo useful.
 
 **Why hooks are not policy.** A `PreToolUse` hook can block a path, but hooks live in user and workspace files the user can edit. Managed settings and profiles have no hooks key. Also, a hook that crashes or times out does not block (only exit code 2 does), and a path check can be beaten by building the path at run time. Offer hooks to users who want a guardrail for themselves.
+
+## 3b. Profiles and skills: ship approved workflows
+
+The controls above decide what CoCo may do. Profiles and skills shape what it tends to do: the model, the standing instructions, and the team procedures it follows. Use them to make the approved way the easy way, not as a boundary.
+
+**Who does what.** The Snowflake admin creates a profile-admin role, decides which roles read which skills, and certifies versions. The platform team keeps skills in Git, publishes them, and maintains the profiles. [`05_profiles_and_skills.sql`](examples/snowsight/05_profiles_and_skills.sql) sets this up with `COCO_PROFILE_ADMIN`, so neither job needs ACCOUNTADMIN.
+
+**Plan which profile each role gets.** A profile is an AGENT object in `CORTEX_CODE.CONFIG` holding a model, instructions, and skills. Per the documentation, CoCo picks one automatically from the profiles the user's current role can see:
+
+| Profiles visible to the role | Profile used |
+| --- | --- |
+| None | No profile |
+| Exactly one | That profile |
+| Several, one named `DEFAULT` | `DEFAULT` |
+| Several, none named `DEFAULT` | No profile; the user must choose |
+
+Every role inherits PUBLIC, so a `DEFAULT` granted to PUBLIC wins for users who also have a team profile, until they pick the team profile. A profile applies to new chats, and an update can take a short time to appear.
+
+**Distribute skills through the Skills Catalog.** A profile can reference skills on a stage or in the Skills Catalog (Cortex Extension objects), not from GitHub or local folders. The catalog is the path that worked in testing. On 2026-11-30 with CoCo CLI 1.2.18, a profile that referenced the sample [`governed-sql-review`](examples/skills/governed-sql-review/SKILL.md) skill from the catalog, pinned to `VERSION$1`, loaded it; the same skill referenced from a stage was "not found in this session's registry."
+
+- **Publish** as `COCO_PROFILE_ADMIN` with `cortex skill catalog publish <path> --push-to-fqn <db.schema.name> --discoverable false --roles <team_role>`. The role needs `CREATE CORTEX EXTENSION` on the schema; without it, publishing failed with that exact message. Publishing also created a `COCO_SYNC_<n>` stage in the schema.
+- **Every publish is a new version and a security scan.** Per the documentation, others cannot install a version whose scan failed or is pending, and publishing sends the skill files to Snowflake for scanning, possibly in another region.
+- **Know which version is served.** `DESCRIBE CORTEX EXTENSION` reports `effective_version`, `action_required`, and `action_required_reason`. Pin the version in the profile, certify reviewed versions with the `SNOWFLAKE.CORE.CERTIFICATION_STATUS` tag, and move the pin only after review.
+- **Recommendations can't be switched off.** CoCo can suggest catalog skills during a session. Per the documentation, this "can't be turned off, either by users or at the account level"; limit it by keeping skills not discoverable or by granting READ only to the roles that should see them.
+- **Grant READ deliberately.** Users need USAGE on the profile and READ on each skill. Test the negative case with a user who has no administrator role: in testing, a user whose secondary roles included ACCOUNTADMIN loaded the skill with no READ grant to any of their roles.
+- **Delegate catalog administration** with the grants the documentation lists (for example, `MONITOR CORTEX EXTENSIONS` and `MANAGE CORTEX EXTENSION SECURITY SCAN` for a security team). Leave out `MANAGE GRANTS ON ACCOUNT` unless the role must delete or reassign skills it doesn't own.
+
+**Change control for profiles.**
+
+- Run `DESCRIBE AGENT` and save the specification before every change. `ALTER AGENT ... MODIFY LIVE VERSION SET SPECIFICATION` replaces the whole specification.
+- Never `CREATE OR REPLACE` an existing profile; per the documentation, that can change ownership and remove grants.
+- With committed profile versions, users keep the version in use until you commit and promote the new one.
+
+**Limit which skills can load.** The CoCo policy matches skills by source: `skill(bundled:*)`, `skill(profile:*)`, `skill(profile:<name>)`, `skill(user:*)`, `skill(project:*)`, and `skill(remote:*)` for Git and tarball installs. The policy in this guide denies `skill(remote:*)`. A stricter policy uses `onlyAllow` with `skill(bundled:*)` and `skill(profile:*)` so only Snowflake's and the admin's skills load. This guide does not show which pattern a catalog skill a user installs falls under, because the policy file is system-wide and was not changed on the test Mac; confirm it on a pilot device. Users can also disable any skill on their own (`snowflake.skills.disabledSkills` in Desktop).
+
+**Verify.** For each role and client, run `/profile list` (CLI) or open **Profiles** in settings, start a new chat, and ask for something the skill covers. The sample skill opens its reply with `governed-sql-review loaded`. Audit query 5 shows which skills ran across the fleet, and the **Skills and plugins** page in Snowsight shows 28-day install and usage counts.
 
 ## 4. Where data goes
 
@@ -180,6 +219,7 @@ The CoCo CLI runs inside the terminal that starts it, so macOS charges its file 
 2. **Which laptop tool calls named a protected folder.** Each `CodingAgent.Step-N` span lists the tools the model chose, whether each runs on the client (`is_client_side`), and their arguments as JSON text. On the test account, 294 client-side tool selections over 40 days covered `read`, `write`, `edit`, `grep`, `bash`, and MCP calls, and 106 of them named a local home path. This query works on Windows, where nothing blocks the read.
 3. **Client-side tool use per user.**
 4. **Credits by surface and user**, from `SNOWFLAKE_COCO_USAGE_HISTORY` and its `INTERFACE` column (`cli`, `desktop`, `snowsight`).
+5. **Which skills ran, by user.** Server-side skills record their name, source (`system`, `user`, `agent`), and the version served (`LIVE`, `VERSION$n`). CLI and Desktop skills record only a source type, such as `LOCAL` or `STAGE`, so the query takes their names from the skill tool's arguments. On the test account, every run of the sample skill appeared there by name.
 
 Snowflake documents trace delivery as best effort. Treat a missing trace as missing evidence, not proof that nothing happened, and use the usage view for credits.
 
@@ -220,6 +260,9 @@ log stream --style compact --predicate 'subsystem == "com.apple.TCC" AND eventMe
 | B17 | Sign in from an unmanaged personal laptop | Every device control | Device-compliance conditional access, network policy, CoCo role only for managed-device users |
 | B18 | Run `cortex managed-settings disable` | CoCo policy on the CLI, including read-only SQL | Snowflake-side controls: role grant, CLI limit, agent-aware masking |
 | B19 | Use a client where the admin RSS is not active | RSS ceiling | Check `ACTIVE_RESTRICTED_SESSION_SCOPES` per client; agent-aware masking and least-privilege roles still apply |
+| B20 | Add a skill from GitHub, a local folder, or a stage | Profile skill curation | `skill(remote:*)` deny or a managed `onlyAllow` list; audit query 5 shows which skills ran |
+| B21 | Disable a profile skill, or pick another profile | Profile skill curation | Nothing; profiles are guidance. Put the rules that must hold in RSS, masking, and CoCo policy |
+| B22 | Hold a role that sees several profiles, none named `DEFAULT` | Automatic profile selection | Give each role exactly one profile, or keep a `DEFAULT` |
 
 ## Gotchas
 
@@ -240,6 +283,8 @@ log stream --style compact --predicate 'subsystem == "com.apple.TCC" AND eventMe
 - [Cross-region inference](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cross-region-inference)
 - [Daily credit usage limits for CoCo](https://docs.snowflake.com/en/user-guide/cortex-code/credit-usage-limit)
 - [CoCo Profiles](https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code-snowsight/profiles)
+- [Share skills and plugins](https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code-skill-plugin-sharing)
+- [Skills in CoCo Desktop](https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code-desktop/skills)
 
 ## External References
 

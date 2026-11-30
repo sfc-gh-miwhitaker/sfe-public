@@ -10,10 +10,12 @@ Pair-programmed by SE Community + Cortex Code
 README answers the question behind "can I stop CoCo reading Downloads?":
 how to roll CoCo out to managed laptops without losing control. Eight
 sections: access, Snowflake-side ceiling (RSS, agent-aware masking,
-read-only SQL), CoCo policy via MDM, data flow, laptop files (macOS PPPC,
+read-only SQL), CoCo policy via MDM, profiles and governed skills (3b), data
+flow, laptop files (macOS PPPC,
 Windows), tamper resistance, proof (observability audit, red-team), and a
 bypass table. `examples/snowsight/` is numbered SQL; `examples/macos` and
-`examples/windows` are MDM artifacts; `tests/` holds the macOS red-team
+`examples/windows` are MDM artifacts; `examples/skills` holds the sample
+governed skill; `tests/` holds the macOS red-team
 script and unit tests.
 
 ## Snowflake Environment

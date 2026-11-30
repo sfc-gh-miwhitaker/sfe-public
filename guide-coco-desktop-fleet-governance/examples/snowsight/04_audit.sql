@@ -75,6 +75,39 @@ GROUP BY 1, 2
 ORDER BY credits DESC
 LIMIT 100;
 
--- 5. Which roles can reach CoCo at all.
+-- 5. Which skills ran, by user, last 30 days.
+--    Server-side skills (Snowsight, agents) emit ServerSkillTool_<name> spans with the source
+--    category and the version served. Client-side skills (CLI, Desktop) emit ToolCall-skill spans
+--    with the source type only, so their names come from the skill tool's arguments.
+SELECT
+    RESOURCE_ATTRIBUTES['snow.user.name']::STRING                                         AS user_name,
+    'server'                                                                             AS runs_on,
+    REPLACE(RECORD:name::STRING, 'ServerSkillTool_', '')                                   AS skill,
+    RECORD_ATTRIBUTES['snow.ai.observability.agent.tool.server_skill.source_category']::STRING AS source,
+    RECORD_ATTRIBUTES['snow.ai.observability.object.version.name']::STRING                 AS version,
+    COUNT(*)                                                                             AS uses
+FROM SNOWFLAKE.LOCAL.AI_OBSERVABILITY_EVENTS
+WHERE RECORD_TYPE = 'SPAN'
+  AND RECORD:name::STRING LIKE 'ServerSkillTool\\_%' ESCAPE '\\'
+  AND TIMESTAMP >= DATEADD('day', -30, CURRENT_TIMESTAMP())
+GROUP BY 1, 2, 3, 4, 5
+UNION ALL
+SELECT
+    RESOURCE_ATTRIBUTES['snow.user.name']::STRING,
+    'client',
+    LEFT(RECORD_ATTRIBUTES['snow.ai.observability.agent.planning.tool_selection.argument.value']::STRING, 120),
+    NULL,
+    NULL,
+    COUNT(*)
+FROM SNOWFLAKE.LOCAL.AI_OBSERVABILITY_EVENTS
+WHERE RECORD_TYPE = 'SPAN'
+  AND RECORD:name::STRING LIKE 'CodingAgent.Step-%'
+  AND RECORD_ATTRIBUTES['snow.ai.observability.agent.planning.tool_selection.name']::STRING ILIKE '%"skill"%'
+  AND TIMESTAMP >= DATEADD('day', -30, CURRENT_TIMESTAMP())
+GROUP BY 1, 2, 3
+ORDER BY uses DESC
+LIMIT 200;
+
+-- 6. Which roles can reach CoCo at all.
 SHOW GRANTS OF DATABASE ROLE SNOWFLAKE.CORTEX_USER;
 SHOW GRANTS OF DATABASE ROLE SNOWFLAKE.CORTEX_AGENT_USER;

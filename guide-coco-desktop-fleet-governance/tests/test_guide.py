@@ -80,7 +80,15 @@ class ManagedSettingsTests(unittest.TestCase):
 class ReadmeTests(unittest.TestCase):
     def test_bypass_rows_are_complete(self):
         ids = re.findall(r"^\| (B\d+) \|", README, flags=re.M)
-        self.assertEqual(ids, [f"B{i}" for i in range(1, 20)])
+        self.assertEqual(ids, [f"B{i}" for i in range(1, 23)])
+
+    def test_profile_references_the_sample_skill_by_its_own_name(self):
+        skill = (ROOT / "examples" / "skills" / "governed-sql-review" / "SKILL.md").read_text(encoding="utf-8")
+        name = re.search(r"^name: (\S+)$", skill, flags=re.M).group(1)
+        sql = (ROOT / "examples" / "snowsight" / "05_profiles_and_skills.sql").read_text(encoding="utf-8")
+        self.assertIn(f"- name: {name}", sql)
+        self.assertIn(f"{name} loaded", skill)
+        self.assertIn("DROP CORTEX EXTENSION", (ROOT / "examples" / "snowsight" / "99_teardown.sql").read_text(encoding="utf-8"))
 
     def test_script_probes_are_documented(self):
         for family in set(re.findall(r"\bprobe (B\d+)[a-z]? ", SCRIPT)):

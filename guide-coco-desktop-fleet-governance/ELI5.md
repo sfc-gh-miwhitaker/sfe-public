@@ -20,6 +20,8 @@ Some of those locks are real and some are polite notes. A note on the study door
 
 One lock failed in testing. The smaller keyring, called a Restricted Session Scope, did not apply when CoCo ran in a terminal. CoCo could still write tables and switch to the most powerful admin role. So the guide tells you to check that lock on every version of CoCo before trusting it.
 
+You can also hand every contractor the same binder of approved procedures. That is a profile with skills. It makes the right way the easy way, and the visitor log shows which procedures were used. But a contractor can still bring their own binder or skip a page, so the binder is help, not a lock.
+
 ## The Cast
 
 - **CoCo Desktop:** the CoCo app. The Mac treats everything it launches as CoCo, so one Mac rule covers all of it.
@@ -29,6 +31,8 @@ One lock failed in testing. The smaller keyring, called a Restricted Session Sco
 - **CoCo policy:** a settings file that turns CoCo tools on or off, turns off saved chat history, and blocks "approve everything" mode.
 - **Restricted Session Scope (RSS):** a cap on what an agent may do in Snowflake, below the user's own access.
 - **Agent-aware masking:** a column rule that hides values from agents but not from people. It worked in testing.
+- **Profile:** a named setup an admin creates, with a model, standing instructions, and a set of skills.
+- **Skill:** a written procedure CoCo follows for one kind of task. Approved skills live in Snowflake's Skills Catalog, where each version is scanned for security problems.
 - **Activity log:** a Snowflake table that records each prompt and each file or shell action CoCo took on a laptop.
 
 ## What Changed
@@ -48,6 +52,7 @@ One lock failed in testing. The smaller keyring, called a Restricted Session Sco
 - **The log can miss entries.** Snowflake says delivery is best effort, so a gap is not proof of nothing.
 - **Admin rights undo laptop locks.** A local administrator, or an unsupervised Mac, can remove the rules.
 - **Users can still hand over a file.** Attaching or dragging a file into the chat is the user choosing to share it.
+- **Skill suggestions can't be switched off.** CoCo can suggest catalog skills on its own. Limit what it can suggest by who can see each skill.
 - **Personal laptops are out of reach.** Use your sign-in provider's device checks.
 
 ## The One Thing to Remember

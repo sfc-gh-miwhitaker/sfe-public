@@ -27,12 +27,14 @@ IS_AGENT_ACTIVATED, managed `sql` read-only)
 
 | File | Role |
 | --- | --- |
-| `README.md` | Eight-section baseline, bypass table B1-B19 |
+| `README.md` | Eight-section baseline plus 3b (profiles, skills), bypass table B1-B22 |
 | `ELI5.md` | Plain-language version |
 | `examples/snowsight/01_access.sql` | Role, limits (commented), DEFAULT profile |
 | `examples/snowsight/02_agent_session_scope.sql` | RSS object and session policy |
 | `examples/snowsight/03_agent_aware_masking.sql` | Demo table and agent mask |
-| `examples/snowsight/04_audit.sql` | Reviewer role, prompt and tool-call audit, credits |
+| `examples/snowsight/04_audit.sql` | Reviewer role, prompt, tool-call, and skill audit, credits |
+| `examples/snowsight/05_profiles_and_skills.sql` | Profile-admin role, catalog skill, pinned team profile |
+| `examples/skills/governed-sql-review/SKILL.md` | Sample skill; reply starts with a load marker |
 | `examples/snowsight/99_teardown.sql` | Removes demo objects |
 | `examples/managed-settings.json` | CoCo policy source for the base64 blob |
 | `examples/macos/*.mobileconfig` | PPPC deny and forced CoCo prefs |
@@ -52,20 +54,52 @@ IS_AGENT_ACTIVATED, managed `sql` read-only)
   CoCo agent with `--allowed-tools SQL`, check
   `ACTIVE_RESTRICTED_SESSION_SCOPES`, a write outside `USER$`, and
   `USE ROLE ACCOUNTADMIN`; then `ALTER USER ... UNSET SESSION POLICY`.
+- **Re-test the profile skill:** publish the sample skill with
+  `cortex skill catalog publish ... --push-to-fqn ... --discoverable false`,
+  point `ANALYST_PROFILE` at it, grant the profile to the consuming role, set
+  `cortexAgentConnectionName` to the test connection, and look for
+  `governed-sql-review loaded`. Move `~/.snowflake/cortex/remote_cache/` copies
+  aside between runs, or a cached copy answers.
 - **Re-verify docs:** restricted-session-scope, is_agent_activated,
   cortex-code/observability, managed-settings, mdm-policy,
-  cross-region-inference, credit-usage-limit, profiles, Apple PPPC,
+  cross-region-inference, credit-usage-limit, profiles,
+  cortex-code-skill-plugin-sharing, cortex-code-desktop/skills, Apple PPPC,
   Microsoft CFA and Endpoint DLP.
 
 ## Snowflake Objects
 
-None stay deployed. 02 and 03 create, in SNOWFLAKE_EXAMPLE.COCO_FLEET_GOVERNANCE:
+None stay deployed. 02, 03, and 05 create, in SNOWFLAKE_EXAMPLE.COCO_FLEET_GOVERNANCE:
 COCO_AGENT_SCOPE, COCO_AGENT_SESSION_POLICY, CUSTOMER_CONTACTS,
-MASK_FROM_AGENTS. 01 and 04 create COCO_MANAGED_DEVICE_USERS,
-COCO_AUDIT_REVIEWER, and CORTEX_CODE.CONFIG.DEFAULT.
+MASK_FROM_AGENTS, the GOVERNED_SQL_REVIEW Cortex Extension, and a COCO_SYNC_<n>
+stage from publishing. 01, 04, and 05 create COCO_MANAGED_DEVICE_USERS,
+COCO_AUDIT_REVIEWER, COCO_PROFILE_ADMIN, CORTEX_CODE.CONFIG.DEFAULT, and
+CORTEX_CODE.CONFIG.ANALYST_PROFILE.
 
 ## Gotchas
 
+- Profile skills, 2026-11-30, CLI 1.2.18: a CORTEX_EXTENSION skill pinned to
+  VERSION$1 loaded through ANALYST_PROFILE; the same skill as a STAGE source was
+  "not found in this session's registry". The negative READ test is not
+  conclusive: a user with ACCOUNTADMIN as a secondary role loaded the skill with
+  no READ grant (docs: MONITOR CORTEX EXTENSIONS can read files by default).
+  Retest with a user that has no admin role.
+- Test harness limits found: this Mac's own CoCo policy allows only
+  OAUTH_AUTHORIZATION_CODE and EXTERNALBROWSER, so a key-pair test user cannot
+  start the CLI; the CLI opens its agent connection from
+  ~/.snowflake/connections.toml and ignores --config-file for it; a session
+  policy with ALLOWED_SECONDARY_ROLES = () did not change the agent session's
+  secondary roles (still ALL). A connection's `role` did not change the agent
+  role: the agent got 401 for a profile granted only to that role.
+- Publishing needs CREATE CORTEX EXTENSION on the target schema and creates a
+  COCO_SYNC_<n> stage there. `effective_version` stayed NULL right after publish.
+- Audit: ServerSkillTool_<name> spans carry source_category
+  (system/user/agent) and object.version.name; client skills emit
+  ToolCall-skill with skill_source_type only (LOCAL, STAGE); the name is in the
+  CodingAgent.Step-N tool_selection argument.value.
+- Managed-settings skill patterns (bundled/profile/user/project/remote) are
+  documented; which pattern a user-installed catalog skill falls under was not
+  checked, because the policy file is system-wide and would govern the tester's
+  own Desktop.
 - Admin RSS, 2026-11-30, CLI 1.2.18 on the test account: with the policy on
   the user, a CoCo agent session had IS_AGENT_ACTIVATED TRUE,
   ACTIVE_RESTRICTED_SESSION_SCOPES `[]`, CREATE TABLE outside USER$ succeeded,
