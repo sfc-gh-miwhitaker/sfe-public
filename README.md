@@ -1,4 +1,4 @@
-![Projects](https://img.shields.io/badge/Projects-14-blue)
+![Projects](https://img.shields.io/badge/Projects-15-blue)
 ![Status](https://img.shields.io/badge/Status-Active-success)
 
 # Snowflake SE Community Guides and Examples
@@ -98,6 +98,7 @@ Each project is listed once below. Some serve more than one goal in Start Here.
 | --- | --- | --- |
 | [CoWork features](guide-cowork-easter-eggs/) | Find less-visible CoWork capabilities, prerequisites, and limitations. | CoWork, productivity |
 | [Snowflake Dashboards for admins](guide-snowflake-dashboards/) | Decide who can share dashboard artifacts, prepare viewer data access and compute, and plan around preview lifecycle gaps. | Dashboards, artifacts, sharing, CoWork |
+| [Horizon Context and Cortex Sense](guide-horizon-context-catalog/) | Understand Horizon Context connectors, enrichment, and the metadata, data, and tool-access boundaries around AI agents. | Horizon, catalog, lineage, metadata, Cortex Sense |
 
 ## First-Time Setup
 

@@ -101,6 +101,7 @@ Each guide in this path is standalone — no required reading order.
 
 - `guide-cortex-model-policy` — Approved-model-only policy: read-only inventory, catalog-generated commands, both PUBLIC grant paths, explicit approval of future models, non-admin verification, execution-context checks, and targeted recovery
 - `guide-coco-desktop-fleet-governance`: govern a CoCo Desktop rollout to managed laptops: role grants and per-surface limits, admin Restricted Session Scope (checked per client) and agent-aware masking, CoCo managed settings via MDM (history off, read-only SQL, no bypass, no MCP), inference data flow, macOS PPPC folder deny, Windows Controlled Folder Access and Purview, an observability audit of client-side tool calls, and a bypass threat model with red-team probes (also in Path 6)
+- `guide-horizon-context-catalog`: metadata visibility versus data access versus agent tool scope, including connector grants, external-object Account Usage views, and unconfirmed Cortex Sense retrieval boundaries (also in Path 6)
 - `guide-snowflake-dashboards` — who may share dashboard and other artifacts: account sharing parameter, per-type `MANAGE ACCESS` privileges granted to PUBLIC, per-artifact grants, and snapshot-artifact data exposure (also in Path 6)
 
 - `guide-cross-cloud-account-replication` — business continuity and cloud migration: one failover group plus one client-redirect connection replicating a whole account from AWS to Azure, cross-cloud integration fix-ups, reversible cutover, and target-billed replication cost
@@ -128,6 +129,8 @@ order — pick based on area of interest.
 - `guide-coco-desktop-fleet-governance`: what admin Restricted Session Scope, agent-aware
   masking, CoCo observability, and MDM-delivered CoCo policy each enforce in a rollout,
   with dated test results (also in Path 5)
+
+- `guide-horizon-context-catalog`: Horizon Context and Cortex Sense: metadata connectors, enrichment, Autopilot import from connectors, and the separate metadata-visibility, data-access, and agent-tool boundaries (also in Path 5)
 
 **Belongs here if:** the guide's primary job is explaining a new Snowflake feature or
 capability rather than configuring or building something.
