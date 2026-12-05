@@ -505,6 +505,20 @@
         "/guide-snowflake-ml-lifecycle/sql/lineage_audit.sql",
         "/guide-snowflake-ml-lifecycle/sql/monitoring_queries.sql"
       ]
+    },
+    "guide-cortex-model-policy": {
+      "date": "2026-12-05",
+      "reason": "Verification lease expired; no renewal approved.",
+      "routes": [
+        "/guide-cortex-model-policy/",
+        "/guide-cortex-model-policy/ELI5.html",
+        "/guide-cortex-model-policy/ELI5.md",
+        "/guide-cortex-model-policy/README.html",
+        "/guide-cortex-model-policy/README.md",
+        "/guide-cortex-model-policy/docs/01-OPERATIONS.html",
+        "/guide-cortex-model-policy/docs/01-OPERATIONS.md",
+        "/guide-cortex-model-policy/sql/01_inventory.sql"
+      ]
     }
   }
 }
