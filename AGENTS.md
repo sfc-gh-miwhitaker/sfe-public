@@ -45,9 +45,6 @@ authenticate and communicate with Snowflake.
 
 **Current members:**
 
-- `guide-claude-code-coco` — Claude Code delegation: AI Kit first, native CoCo MCP alternative, bounded context, permissions, sessions, and evidence-based completion; VS Code users default to the official Snowflake extension
-- `guide-codex-coco` — Codex delegation: native CoCo MCP first, AI Kit alternative with Codex-specific approval and child-MCP limitations, bounded context and evidence; VS Code users default to the official Snowflake extension
-- `guide-claude-desktop-coco` — Claude Desktop chat delegation through local CoCo MCP: print-only configuration helper, absolute executable paths, independent child calls, approval boundaries, and official VS Code extension routing
 - `guide-sigma-writeback-snowflake`: Sigma input tables on Snowflake for a first-time user of both: what the `SIGDS_` data tables, edit logs, and audit views are, connection setup (dedicated write schema, service user, `QUOTED_IDENTIFIERS_IGNORE_CASE`), warehouse view behavior observed live (version-pinned, rewritten after edits, filters carry over), and a typed contract view in front (also in Path 2)
 **Belongs here if:** the guide's primary job is configuring a named external product
 to connect to Snowflake. Authentication setup, endpoint configuration, and integration

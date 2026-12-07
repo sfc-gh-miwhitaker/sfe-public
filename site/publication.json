@@ -16,7 +16,6 @@
     "SKILL.md"
   ],
   "extraFiles": [
-    "guide-claude-desktop-coco/tools/generate_config.py",
     "guide-cowork-easter-eggs/WHAT-CAN-I-DO-NOW.md"
   ]
 }

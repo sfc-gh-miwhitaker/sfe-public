@@ -519,6 +519,39 @@
         "/guide-cortex-model-policy/docs/01-OPERATIONS.md",
         "/guide-cortex-model-policy/sql/01_inventory.sql"
       ]
+    },
+    "guide-claude-code-coco": {
+      "date": "2026-12-07",
+      "reason": "Verification lease expired; no renewal approved.",
+      "routes": [
+        "/guide-claude-code-coco/",
+        "/guide-claude-code-coco/ELI5.html",
+        "/guide-claude-code-coco/ELI5.md",
+        "/guide-claude-code-coco/README.html",
+        "/guide-claude-code-coco/README.md"
+      ]
+    },
+    "guide-claude-desktop-coco": {
+      "date": "2026-12-07",
+      "reason": "Verification lease expired; no renewal approved.",
+      "routes": [
+        "/guide-claude-desktop-coco/",
+        "/guide-claude-desktop-coco/ELI5.html",
+        "/guide-claude-desktop-coco/ELI5.md",
+        "/guide-claude-desktop-coco/README.html",
+        "/guide-claude-desktop-coco/README.md"
+      ]
+    },
+    "guide-codex-coco": {
+      "date": "2026-12-07",
+      "reason": "Verification lease expired; no renewal approved.",
+      "routes": [
+        "/guide-codex-coco/",
+        "/guide-codex-coco/ELI5.html",
+        "/guide-codex-coco/ELI5.md",
+        "/guide-codex-coco/README.html",
+        "/guide-codex-coco/README.md"
+      ]
     }
   }
 }
