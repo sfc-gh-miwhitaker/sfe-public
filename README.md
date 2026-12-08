@@ -1,4 +1,4 @@
-![Projects](https://img.shields.io/badge/Projects-11-blue)
+![Projects](https://img.shields.io/badge/Projects-14-blue)
 ![Status](https://img.shields.io/badge/Status-Active-success)
 
 # Snowflake SE Community Guides and Examples
@@ -24,7 +24,7 @@ Pick a goal. Each project's README has its prerequisites and next steps.
 
 | I need to... | Start with | Next steps |
 | --- | --- | --- |
-| **Connect an external tool to Snowflake** | [Integration guides](#integrations) | Claude Code (retired; see current catalog), Codex (retired; see current catalog), or Claude Desktop (retired; see current catalog); for VS Code itself, start with the [official Snowflake extension](https://marketplace.visualstudio.com/items?itemName=snowflake.snowflake-vsc). |
+| **Connect an external tool to Snowflake** | [Integration guides](#integrations) | [Claude Code](guide-claude-code-coco/), [Codex](guide-codex-coco/), or [Claude Desktop](guide-claude-desktop-coco/); for VS Code itself, start with the [official Snowflake extension](https://marketplace.visualstudio.com/items?itemName=snowflake.snowflake-vsc). |
 | **Build Snowflake data pipelines** | Debezium CDC (retired; see current catalog) | Or OpenTelemetry (retired; see current catalog) and AI spend ingestion (retired; see current catalog), depending on your source. |
 | **Build a production Cortex Agent** | [Model-agnostic accuracy](guide-model-agnostic-accuracy/) | Then AI access control (retired; see current catalog) for access and usage boundaries. |
 | **Govern Snowflake costs and usage** | Cost visibility (retired; see current catalog) | AI access and limits (retired; see current catalog), organization reporting (retired; see current catalog), or cross-platform AI spend (retired; see current catalog). |
@@ -64,6 +64,9 @@ Each project is listed once below. Some serve more than one goal in Start Here.
 
 | Guide | What it helps you do | Topics |
 | --- | --- | --- |
+| [Claude Code with CoCo](guide-claude-code-coco/) | Route bounded Snowflake assignments from Claude Code with AI Kit first, or use native MCP as a direct alternative. | CoCo, Claude Code, AI Kit, delegation |
+| [Codex with CoCo](guide-codex-coco/) | Delegate bounded Snowflake assignments from Codex with native MCP first and evaluate AI Kit's Codex-specific controls separately. | CoCo, Codex, MCP, delegation |
+| [Claude Desktop with CoCo](guide-claude-desktop-coco/) | Call CoCo from Claude Desktop through local MCP, with a print-only configuration helper and explicit approval boundaries. | CoCo, Claude Desktop, MCP, delegation |
 | [Sigma writeback in Snowflake](guide-sigma-writeback-snowflake/) | Understand the tables Sigma input tables write, and read them safely through warehouse views and your own contract view. | Sigma, input tables, writeback, views |
 
 ### Pipelines and Cost Governance
