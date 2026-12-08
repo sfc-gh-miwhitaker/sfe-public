@@ -45,7 +45,7 @@ Test the actual application and the user's normal permissions, not only a specia
 
 Existing automated work might need models beyond those shown in a chat menu. Removing those permissions can interrupt that work.
 
-Some models turn text into numbers for search. Their model restrictions require a specific software change to be enabled. Check this before claiming complete coverage.
+Some models turn text into numbers for search. Their model restrictions depend on a specific software change. It is now on by default, but an administrator can turn it off, so check it before claiming complete coverage.
 
 A model developer's location does not establish where your request runs. Your organization can still decline that model under its own approval policy.
 

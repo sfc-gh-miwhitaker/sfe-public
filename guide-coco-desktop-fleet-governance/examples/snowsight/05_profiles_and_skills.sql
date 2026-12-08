@@ -41,7 +41,8 @@ SHOW CORTEX EXTENSIONS IN SCHEMA SNOWFLAKE_EXAMPLE.COCO_FLEET_GOVERNANCE;
 
 -- 3. Which version are users getting, and why? effective_version is the version served;
 --    action_required is TRUE when the newest version is held back (scan or certification).
-DESCRIBE CORTEX EXTENSION SNOWFLAKE_EXAMPLE.COCO_FLEET_GOVERNANCE.GOVERNED_SQL_REVIEW;
+--    Run after step 2 publishes the skill; before that the extension does not exist.
+-- DESCRIBE CORTEX EXTENSION SNOWFLAKE_EXAMPLE.COCO_FLEET_GOVERNANCE.GOVERNED_SQL_REVIEW;
 
 -- Certify a reviewed version so the catalog prefers it.
 -- ALTER CORTEX EXTENSION SNOWFLAKE_EXAMPLE.COCO_FLEET_GOVERNANCE.GOVERNED_SQL_REVIEW VERSION VERSION$1

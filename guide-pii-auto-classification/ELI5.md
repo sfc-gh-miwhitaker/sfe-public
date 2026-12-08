@@ -29,7 +29,7 @@ Think of a library with a careful librarian.
 
 ## What it costs
 
-Snowflake bills the reading under its own line item, Sensitive Data Classification. Reading views costs more than reading tables, so views are skipped unless you ask for them.
+Snowflake bills the reading under its own line item, Sensitive Data Classification. Reading views costs more than reading tables, so views are skipped unless you ask for them. If you turn on AI mode, its LLM usage shows up as a second line item, AI Sensitive Data Classification.
 
 ## Things people get wrong
 

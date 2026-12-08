@@ -44,7 +44,7 @@ So you put your own labeled sign in front of the menu. That is the **contract vi
 - **Deleting in Sigma does not delete in Snowflake.** Old storage piles up until someone cleans it.
 - **A dedicated setting matters.** If the Sigma user has `QUOTED_IDENTIFIERS_IGNORE_CASE` turned on, Snowflake cannot find Sigma's tables and saves fail.
 - **Name things first.** An unnamed table gave a view called `NEW_INPUT_TABLE`.
-- **The format is Sigma's, not yours.** Sigma can change it any time. Sigma Tables, a newer approach, is in public beta and not covered here.
+- **The format is Sigma's, not yours.** Sigma can change it any time. Sigma Tables, a newer approach, is in public beta (since the week of 2026-11-13) and not covered here. Sigma's [Sigma tables vs. input tables](https://help.sigmacomputing.com/docs/sigma-tables-vs-input-tables) page helps you choose.
 
 ## The One Thing to Remember
 

@@ -1,6 +1,6 @@
 ![Guide](https://img.shields.io/badge/Type-Guide-blue)
 ![No Deploy](https://img.shields.io/badge/Deploy-None-lightgrey)
-![Expires](https://img.shields.io/badge/Expires-2026--12--07-orange)
+![Expires](https://img.shields.io/badge/Expires-2027--02--06-orange)
 ![Status](https://img.shields.io/badge/Status-Active-success)
 
 # Use Claude Desktop with CoCo for Snowflake Work
@@ -11,7 +11,7 @@ Keep your conversation in Claude Desktop. Connect Cortex Code (CoCo) as a local 
 
 Pair-programmed by SE Community + Cortex Code
 
-**Created:** 2026-10-09 | **Last verified:** 2026-10-08 | **Expires:** 2026-12-07 | **Status:** ACTIVE
+**Created:** 2026-10-09 | **Last verified:** 2026-12-08 | **Expires:** 2027-02-06 | **Status:** ACTIVE
 
 > **No support provided.** Reference only; validate before production use.
 
@@ -76,6 +76,8 @@ cortex mcp serve --help
 
 Keep connection output private. Confirm the last command describes **Start Cortex Code as an MCP server over stdio**, not just generic MCP management help. Update an unsupported CLI through your approved process before continuing.
 
+As of 2026-12-08, the public CoCo CLI reference does not document `cortex mcp serve` or the `cortex_code_agent` tool. This guide describes them from the CLI's own help output and tool discovery, reviewed 2026-12-08; behavior can change between CLI releases.
+
 Choose an existing, dedicated working directory containing only appropriate task files. The directory is a starting location, not a sandbox. Do not use your home directory as a convenient default. Desktop's server configuration is not automatically scoped to the chat or project you are discussing.
 
 ## Connect Claude Desktop
@@ -114,7 +116,7 @@ The output has one `coco-snowflake` entry under `mcpServers`:
 
 Review the values before use. The JSON serializer handles spaces and Windows backslashes. Do not put extra shell quotes inside path values, use a shell alias as the executable, or assume `$HOME`, `%USERPROFILE%`, or `~` will expand inside Desktop's JSON.
 
-**Merge only the generated `coco-snowflake` entry into the existing `mcpServers` object.** If the file is new and empty, use the complete generated object. If that server name already exists, review it before replacing anything. Do not add `--bypass`, credentials, or a shell wrapper.
+**Merge only the generated `coco-snowflake` entry into the existing `mcpServers` object.** If the file is new and empty, use the complete generated object. If that server name already exists, review it before replacing anything. Do not add `--bypass`, credentials, or a shell wrapper. The CLI help describes `--bypass` as recommended for MCP server use; this guide deliberately does not follow that, because bypass auto-approves every inner tool call and managed environments may block it.
 
 ### 3. Restart and inspect the tools
 
@@ -138,7 +140,7 @@ Stop if the call fails or requests additional authority.
 
 Inspect the actual call arguments and returned result. **This checks delegation and response, not database access or write restrictions.** If tools are unavailable, use the troubleshooting section instead of granting broader access.
 
-On the CoCo CLI 1.2.8 interface, each agent call is independent. Desktop retaining the conversation does not mean CoCo retained a child session. Supply the relevant context on each assignment.
+As observed on CoCo CLI 1.2.18 (reviewed 2026-12-08), each agent call is independent. Desktop retaining the conversation does not mean CoCo retained a child session. Supply the relevant context on each assignment.
 
 ## Try It: Review an Order Summary
 
@@ -175,6 +177,7 @@ The discovered `cortex_code_agent` interface accepts `prompt`, `workdir`, `conne
 - `disallowed_tools` removes matching tools from the child's context; the marker test uses `['*']` to remove all of them.
 - `bypass` can request broad authority. Do not enable it to fix an unanswered inner approval or a stalled call.
 - The native tool does not expose every CLI control, such as named RSS startup or a turn limit. Do not invent fields in the tool call or Desktop config.
+- `cortex mcp serve` itself accepts only connection, model, workdir, and bypass flags. There is no server-level tool restriction, so per-call `disallowed_tools` plus Snowflake role privileges are the controls available.
 
 Desktop tool approval does not establish that a CoCo permission request can be answered interactively through this transport. If an inner request cannot be resolved, stop and perform the task in CoCo directly or choose a documented integration with the required approval handling.
 

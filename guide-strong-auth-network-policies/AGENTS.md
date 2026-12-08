@@ -17,7 +17,7 @@ the per-user runbook and defaults to the practice user.
 
 ## Snowflake Environment
 
-Test account only (`sfsenorthamerica-mwhitaker_aws`), never Snowhouse.
+Dedicated test account only, never a production or shared internal account.
 Practice objects: role SFE_NETPOL_PRACTICE_ROLE, user SFE_NETPOL_PRACTICE_SVC,
 schema SNOWFLAKE_EXAMPLE.SFE_NETPOL_PRACTICE, network policy
 SFE_NETPOL_PRACTICE_SVC_NETWORK_POLICY.
@@ -36,7 +36,7 @@ SFE_NETPOL_PRACTICE_SVC_NETWORK_POLICY.
 
 ```bash
 python3 -m unittest discover -s guide-strong-auth-network-policies/tests -v
-snow sql -c sfsenorthamerica-mwhitaker_aws -f guide-strong-auth-network-policies/sql/01_find_at_risk_users.sql
+snow sql -c <test_connection> -f guide-strong-auth-network-policies/sql/01_find_at_risk_users.sql
 python3 .github/scripts/expire-projects.py --check
 ```
 

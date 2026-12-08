@@ -81,9 +81,10 @@ Do this once, before anyone builds input tables. Sections 1 and 2 of the walkthr
 | Role on the connection | Set it explicitly | With the Role field blank, Sigma uses the user's default role, and that role owns everything Sigma creates |
 | Write privileges | `USAGE` on the database; `USAGE, CREATE TABLE, CREATE VIEW, CREATE STAGE` on the write schema | The privileges Sigma documents for Snowflake write access |
 | `QUOTED_IDENTIFIERS_IGNORE_CASE` | `FALSE` on the Sigma user (the default) | Sigma's names are mixed-case quoted identifiers. With `TRUE`, Snowflake can no longer find them and input table saves fail |
+| `BINARY_INPUT_FORMAT` / `BINARY_OUTPUT_FORMAT` | `HEX` on the Sigma user (the default) | Sigma requires hex binary format when write access is on; the `SIGDS_` ID columns are `BINARY` |
 | Warehouse | A small dedicated warehouse | Every edit is a `MERGE`, and warehouse views are recreated after edits. A separate warehouse makes that cost visible |
 
-To finish the service user created by the walkthrough, add a public key (`ALTER USER SIGMA_SERVICE_USER SET RSA_PUBLIC_KEY = '...'`), then in Sigma go to **Administration > Connections**, add a Snowflake connection with key-pair authentication, turn on **Write access**, and set the write schema to `SNOWFLAKE_EXAMPLE.SIGMA_WRITEBACK`.
+To finish the service user created by the walkthrough, add a public key (`ALTER USER SIGMA_SERVICE_USER SET RSA_PUBLIC_KEY = '...'`), then in Sigma go to **Administration > Connections**, add a Snowflake connection with key-pair authentication, turn on **Write access**, and set the write schema to `SNOWFLAKE_EXAMPLE.SIGMA_WRITEBACK`. Optionally attach a user-level network policy that allows only your Sigma region's egress IP addresses (`ALTER USER SIGMA_SERVICE_USER SET NETWORK_POLICY = ...`).
 
 **Moving to OAuth later?** Sigma then checks write access per user, and existing `SIGDS_` objects keep their old owner. Read Sigma's [migration considerations](https://community.sigmacomputing.com/t/considerations-for-migrating-from-key-pair-to-oauth-for-input-tables-and-write-back/7167) before you switch.
 
@@ -161,7 +162,7 @@ Sigma notes a short delay between a user saving and the data landing in Snowflak
 
 **Clean up deliberately.** Deleting an input table in Sigma does not delete its data in Snowflake. Old `SIGDS_` tables that never change are candidates, but confirm with the workbook owner first, and remove the warehouse view in Sigma rather than dropping it in Snowflake.
 
-**Troubleshoot failed saves** by splitting the problem in two, as Sigma's [restore access guide](https://help.sigmacomputing.com/docs/restore-input-table-access-for-a-snowflake-connection-or-user) does: can the user's role reach the `SIGDS_` data table, and can the connection's role `INSERT` and `SELECT` on the `SIGDS_WAL_` edit log? Then check `QUOTED_IDENTIFIERS_IGNORE_CASE` on the user and account.
+**Troubleshoot failed saves** by splitting the problem in two, as Sigma's [restore access guide](https://help.sigmacomputing.com/docs/restore-input-table-access-for-a-snowflake-connection-or-user) does: can the user's role reach the `SIGDS_` data table, and can the connection's role `INSERT` and `SELECT` on the `SIGDS_WAL_` edit log? Then check `QUOTED_IDENTIFIERS_IGNORE_CASE` and `BINARY_INPUT_FORMAT` / `BINARY_OUTPUT_FORMAT` on the user and account.
 
 **Watch for secondary roles in testing.** When testing a restricted role, run `USE SECONDARY ROLES NONE` first. Otherwise your other roles can make access look broader than it is.
 
@@ -179,7 +180,7 @@ Sigma notes a short delay between a user saving and the data landing in Snowflak
 
 ## What is coming: Sigma Tables
 
-Sigma announced Sigma Tables as a public beta on 2026-11-03: shared writeback tables that live in the warehouse and that other workbooks and external systems can read and write, with Snowflake row and column policies enforced. This guide covers classic input tables, the generally available feature. Re-evaluate when Sigma Tables reach general availability.
+Sigma announced Sigma Tables on 2026-11-03 and released them as a public beta the week of 2026-11-13: shared writeback tables that live in the warehouse and that other workbooks and external systems can read and write, with Snowflake row and column policies enforced. They do not yet support data validation, per-table data entry permission, or select, file, and system columns, so classic input tables (generally available) remain the right choice for those. Use Sigma's [Sigma tables vs. input tables](https://help.sigmacomputing.com/docs/sigma-tables-vs-input-tables) guide to choose, and re-evaluate when Sigma Tables reach general availability.
 
 ## Learn from people who know more
 
@@ -203,6 +204,7 @@ Sigma announced Sigma Tables as a public beta on 2026-11-03: shared writeback ta
 - Sigma: [Use warehouse views with version tagging](https://help.sigmacomputing.com/docs/use-warehouse-views-with-version-tagging)
 - Sigma: [Restore input table access for a Snowflake connection or user](https://help.sigmacomputing.com/docs/restore-input-table-access-for-a-snowflake-connection-or-user)
 - Sigma: [About OAuth with write access](https://help.sigmacomputing.com/docs/configure-oauth-with-write-access)
+- Sigma: [Sigma tables vs. input tables](https://help.sigmacomputing.com/docs/sigma-tables-vs-input-tables)
 - Sigma: [Introducing Sigma Tables](https://www.sigmacomputing.com/blog/introducing-sigma-tables)
 - Snowflake: [CREATE USER](https://docs.snowflake.com/en/sql-reference/sql/create-user)
 - Snowflake: [Key-pair authentication](https://docs.snowflake.com/en/user-guide/key-pair-auth)

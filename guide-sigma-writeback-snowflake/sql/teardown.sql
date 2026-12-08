@@ -22,4 +22,7 @@ DROP WAREHOUSE IF EXISTS SFE_SIGMA_WH;
 DROP ROLE IF EXISTS SIGMA_DATA_CONSUMER;
 DROP ROLE IF EXISTS SIGMA_SERVICE_ROLE;
 
+-- Revoke only if nothing else on the account relies on SYSADMIN running tasks.
+-- REVOKE EXECUTE TASK ON ACCOUNT FROM ROLE SYSADMIN;
+
 SELECT 'Sigma writeback guide objects removed' AS status;

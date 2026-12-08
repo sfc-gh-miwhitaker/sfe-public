@@ -142,9 +142,10 @@ Replace `<viewer_role>` with each business role. Then attach a resource monitor 
 
 Plan around these preview behaviors:
 
-- **Ownership sits with a person by default.** Transfer each production artifact to a team role in its **Share** dialog; existing grants stay active. SQL transfer (`GRANT OWNERSHIP ON ARTIFACT`) is documented as upcoming, not available.
-- **No SQL inventory yet.** `SHOW ARTIFACTS`, `DESCRIBE ARTIFACT`, and `SYSTEM$SHOW_ARTIFACT_GRANTS` are documented but not yet available, and artifact grants do not appear in `SHOW GRANTS`. Until they arrive, the owner's **Share** dialog is the only place to see who has access.
-- **Deletion is permanent.** Dropping an artifact requires `OWNERSHIP`, and `UNDROP` cannot restore it, even for administrators.
+- **Ownership sits with a person by default.** Transfer each production artifact to a team role, either in its **Share** dialog or with `GRANT OWNERSHIP ON ARTIFACT "<uuid>" TO ROLE <team_role>;`. For artifacts, existing grants are kept by default (`COPY CURRENT GRANTS`); add `REVOKE CURRENT GRANTS` to drop them.
+- **SQL inventory is rolling out.** `SHOW ARTIFACTS`, `DESCRIBE ARTIFACT "<uuid>";` (the UUID must be double-quoted), and `SELECT SYSTEM$SHOW_ARTIFACT_GRANTS('<uuid>');` are documented, but availability varies by account during rollout, so test each one in yours. `SHOW ARTIFACTS` can omit non-discoverable artifacts for non-administrative roles. The grant output lists recorded grants, not effective access. Artifact grants never appear in `SHOW GRANTS`, and there is no `SHOW GRANTS ON ARTIFACT`. Where the commands are not yet available, the owner's **Share** dialog is the only view of who has access.
+- **Grants can also be managed in SQL.** Use `GRANT READ, WRITE ON ARTIFACT "<uuid>" TO ROLE <role>;` and the matching `REVOKE`. Reference the artifact by its UUID as a double-quoted identifier, not its title.
+- **Deletion is permanent.** Dropping an artifact (`DROP ARTIFACT "<uuid>"`) requires `OWNERSHIP`, and `UNDROP` cannot restore it, even for administrators.
 - **Source file moves break linkage.** Renaming or deleting a `.dash` file leaves the artifact pointing at a stale path. Moving it to another folder or workspace can detach it, so the next publish creates a new artifact with a new link. Agree on a stable location before publishing.
 - **Review before publish.** Keep production `.dash` files in a shared or Git-backed workspace so changes are reviewed before someone with `WRITE` publishes them.
 
@@ -161,14 +162,14 @@ What changes on upgrade:
 
 Use the admin usage view, filtered to runs in the last 30 days, to choose which dashboards are worth upgrading.
 
-For Tableau (`.twb`, `.twbx`) and Power BI (`.pbix`, `.pbit`) dashboards, analysts can give the exported file to Cortex Code in Workspaces, which rebuilds the tiles. This only works when the data is already in Snowflake. Check every migrated tile against the source before sharing.
+For Tableau (`.twb`, `.twbx`) and Power BI (`.pbix`, `.pbit`) dashboards, analysts ask Cortex Code in Workspaces to rebuild them with the `/dashboard` skill, from either an exported file (CoCo stages the file, so it may ask permission to create a stage) or, in preview on AWS and Azure, directly from a Horizon Catalog connector that ingests the source dashboard. For many dashboards, or to build shared semantic views and agents too, use the bundled `bi-migration` skill. Either way the data must already be in Snowflake. Check every migrated tile against the source before sharing.
 
 ## Preview limitations
 
 - Shared artifacts are view-only; editing happens in Workspaces.
-- Dashboard artifacts are created and updated from Workspaces. Cortex Code can author `.dash` files but cannot publish dashboard artifacts.
+- Create, edit, preview, and publish dashboards only in Snowsight Workspaces. CoCo Desktop does not support dashboards (it can publish HTML and Markdown artifacts), and CoWork cannot edit or publish them.
 - Per-viewer compute with no shared cache.
-- Chart actions require tiles on the same table or view; geospatial chart types are not supported.
+- Chart actions require tiles on the same table or view; geospatial Map charts are not available for dashboard tiles.
 
 ## Related Guides
 

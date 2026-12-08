@@ -19,7 +19,7 @@ Pair-programmed by SE Community + Cortex Code
 | Understand a metric | Ask a focused question in chat | The selected agent has the relevant data and you have access. |
 | Investigate why something changed | [Deep Research](README.md#2-deep-research----the-investigation-mode) | Relevant sources are configured; web research needs web search enabled for the account and the agent. |
 | Analyze a document | [File upload](README.md#4-file-upload----thread-scoped-working-context) | The file is approved for upload and meets the guide's limits. |
-| Revisit a chart or table | [Artifacts](README.md#5-artifacts----live-references-not-screenshots) | Artifact sharing is permitted; recipients need underlying data access. |
+| Revisit a chart, table, or map | [Artifacts](README.md#5-artifacts----live-references-not-screenshots) | Artifact sharing is permitted; recipients need underlying data access. |
 | Share the reasoning from a conversation | [Shared conversations](README.md#6-shared-conversations----static-shareable-context) | A static snapshot, rather than a live result, is appropriate. |
 | Repeat a workflow | [User Skills](README.md#8-user-skills----reusable-personal-workflows-preview) | Preview access and required agent tools are available. |
 | Receive recurring updates | [Automations](README.md#9-automations----fresh-reports-by-email) | The `EXECUTE AGENT TASK` privilege and a verified email address. |
@@ -74,7 +74,7 @@ for retention and access details.
 
 Start from a result you have already checked. Choose the appropriate output:
 
-- Save a chart/table artifact when you need to revisit the result.
+- Save a chart, table, or map artifact when you need to revisit the result.
 - Share a conversation only when its static snapshot is the intended output.
 - Use a personal skill for a repeatable workflow with the same structure.
 - Create an automation only after confirming the question, schedule, and delivery.
@@ -118,7 +118,7 @@ follow the [document-generation section](README.md#11-document-generation----pdf
 | A menu item is absent | Check the Surface Map, agent configuration, and account availability with an administrator. |
 | A source cannot be queried | Confirm the selected agent, configured sources, and your current permissions. |
 | A connected service is unavailable | Check administrator setup and your Sources-panel authorization; see [MCP connectors](README.md#10-mcp-connectors----governed-connections-not-zero-setup). |
-| A saved conversation looks stale | Shared conversations are static; use the appropriate artifact refresh flow for a chart or table. |
+| A saved conversation looks stale | Shared conversations are static; use the appropriate artifact refresh flow for a chart, table, or map; snapshot-only maps do not refresh. |
 | A recipient cannot open a shared link | Confirm they have access to the artifact and its source data, and that account sharing is on. |
 | An automation or document request fails | Check the prerequisites in its guide section before retrying. |
 

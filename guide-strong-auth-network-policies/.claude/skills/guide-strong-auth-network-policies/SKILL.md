@@ -36,7 +36,8 @@ expiry, unprotected service users).
 1. Re-read security-mfa-rollout, strong-authentication-hub,
    network-policy-advisor, programmatic-access-tokens, network-policies.
 2. Check phase dates and whether new procedures or columns exist.
-3. Change SQL, run 01, 02, 03, 05 against mwhitaker_aws, then 00, 04, 99,
+3. Change SQL, run 01, 02, 03, 05 against a dedicated test account
+   (`snow sql -c <test_connection> -f ...`), then 00, 04, 99,
    then 00 and 99 a second time (idempotency).
 4. Run tests and `expire-projects.py --check`.
 

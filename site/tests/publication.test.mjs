@@ -58,8 +58,8 @@ test('client guides use host-specific defaults and preserve the VS Code direct p
     assert(markdown.indexOf(alternative) > markdown.indexOf(recommended));
     assert.match(markdown, /marketplace\.visualstudio\.com\/items\?itemName=snowflake\.snowflake-vsc/);
     assert.match(markdown, /not automatic delegation/);
-    assert.match(markdown, /\*\*Last verified:\*\* 2026-10-08/);
-    assert.match(markdown, /\*\*Expires:\*\* 2026-12-07/);
+    assert.match(markdown, /\*\*Last verified:\*\* 2026-12-08/);
+    assert.match(markdown, /\*\*Expires:\*\* 2027-02-06/);
     assert(fs.existsSync(path.join(root, project, 'ELI5.md')));
   }
   const codex = fs.readFileSync(path.join(root, 'guide-codex-coco/README.md'), 'utf8');

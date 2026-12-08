@@ -24,7 +24,7 @@ Most features are generally available. A few are still Preview and may change. S
 | --- | --- |
 | **Deep Research** | Breaks a hard question into smaller investigations and builds a cited report |
 | **Extended Thinking** | Spends more reasoning effort on one answer and stays selected until turned off |
-| **Artifact** | A saved chart or table whose query can run again with the viewer's permissions |
+| **Artifact** | A saved chart, table, or map whose query can run again with the viewer's permissions |
 | **Shared conversation** | A static snapshot of a thread, not a live dashboard |
 | **User Skill** | A personal, repeatable CoWork workflow created in chat or uploaded |
 | **Automation** | A scheduled question that reruns with fresh data and delivers by email |
@@ -46,13 +46,13 @@ Most features are generally available. A few are still Preview and may change. S
 - Scripted User Skills and document generation need the agent's code execution tool.
 - Sharing a link does not give access. The recipient still needs permission to the artifact and its data.
 - MCP connectors are not zero setup. Admins create integrations, grants, and agent connections before users complete OAuth.
-- The iOS app is GA. Check the official app listing for supported devices.
+- The iOS app is GA; Android is in preview. Check the official app listing for supported devices.
 
 ---
 
 ## What to Watch Out For
 
-**Preview is not GA.** User Skills and chart templates and policies are usable open previews, not finished GA contracts.
+**Preview is not GA.** User Skills, chart templates and policies, geospatial maps, and profiles are usable open previews, not finished GA contracts.
 
 **Live does not mean constantly rerun.** An Artifact keeps its query and can refresh against current data. A shared conversation is only a snapshot.
 

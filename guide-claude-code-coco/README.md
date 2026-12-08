@@ -1,6 +1,6 @@
 ![Guide](https://img.shields.io/badge/Type-Guide-blue)
 ![No Deploy](https://img.shields.io/badge/Deploy-None-lightgrey)
-![Expires](https://img.shields.io/badge/Expires-2026--12--07-orange)
+![Expires](https://img.shields.io/badge/Expires-2027--02--06-orange)
 ![Status](https://img.shields.io/badge/Status-Active-success)
 
 # Use Claude Code with CoCo for Snowflake Work
@@ -11,7 +11,7 @@ Keep building in Claude Code. Use the Snowflake Cortex Code plugin from Snowflak
 
 Pair-programmed by SE Community + Cortex Code
 
-**Created:** 2026-10-09 | **Last verified:** 2026-10-08 | **Expires:** 2026-12-07 | **Status:** ACTIVE
+**Created:** 2026-10-09 | **Last verified:** 2026-12-08 | **Expires:** 2027-02-06 | **Status:** ACTIVE
 
 > **No support provided.** Reference only; validate before production use.
 
@@ -76,9 +76,11 @@ Keep connection output private. If the CLI reports an unsupported version, updat
 
 ### 1. Understand what you are approving
 
-The reviewed **AI Kit 3.4.0 Claude path** uses a permission callback and an envelope decision function. These checks are workflow guards, not database authorization or local isolation. The upstream README says the approval-mode wrapper remains a simulation: validating configuration does not implement interactive approval.
+The reviewed **AI Kit 3.7.2 Claude path** (local backend) uses a permission callback and an envelope decision function. These checks are workflow guards, not database authorization or local isolation. The upstream README says the approval-mode wrapper remains a simulation: validating configuration does not implement interactive approval.
 
-Review the [versioned executor](https://github.com/Snowflake-Labs/snowflake-ai-kit/blob/e2a3cbb45a9a62b5648266c5777c1b2edb3f8579/plugins/cortex-code/scripts/router/execute_cortex.py), [envelope policy](https://github.com/Snowflake-Labs/snowflake-ai-kit/blob/e2a3cbb45a9a62b5648266c5777c1b2edb3f8579/plugins/cortex-code/scripts/router/envelope_policy.py), and [configuration caveats](https://github.com/Snowflake-Labs/snowflake-ai-kit/blob/e2a3cbb45a9a62b5648266c5777c1b2edb3f8579/plugins/cortex-code/README.md#configuration). Establish independent database and local restrictions before real work. Do not assume a plugin mode named `RO` makes every execution path read-only.
+AI Kit 3.7 adds an opt-in remote backend (`CORTEX_PLUGIN_BACKEND=remote`) that delegates to a Snowflake-managed MCP [Coding Agent](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents-coding-agent). Remote mode does not inherit local envelope enforcement or audit logging; the remote agent's permission policy controls inner commands. Keep the default local backend unless your organization has reviewed that difference.
+
+Review the [executor](https://github.com/Snowflake-Labs/snowflake-ai-kit/blob/main/plugins/cortex-code/scripts/router/execute_cortex.py), [envelope policy](https://github.com/Snowflake-Labs/snowflake-ai-kit/blob/main/plugins/cortex-code/scripts/router/envelope_policy.py), and [configuration caveats](https://github.com/Snowflake-Labs/snowflake-ai-kit/blob/main/plugins/cortex-code/README.md#configuration) at the revision you install. Establish independent database and local restrictions before real work. Do not assume a plugin mode named `RO` makes every execution path read-only.
 
 ### 2. Install the plugin
 
@@ -148,7 +150,7 @@ Choose this instead of AI Kit when you want Claude to call CoCo directly as a to
 
 ### Connect the tool
 
-Check that `cortex mcp serve --help` describes **Start Cortex Code as an MCP server over stdio**, not generic MCP management help. A successful exit code alone does not prove the subcommand exists.
+Check that `cortex mcp serve --help` describes **Start Cortex Code as an MCP server over stdio**, not generic MCP management help. A successful exit code alone does not prove the subcommand exists. As of 2026-12-08, `cortex mcp serve` is present in the CLI but not listed in the official [CoCo CLI reference](https://docs.snowflake.com/en/user-guide/cortex-code/cli-reference); treat its interface as unversioned and recheck its `--help` output after every CLI update.
 
 Run from the intended project directory in a Bash-compatible shell:
 
@@ -173,9 +175,9 @@ Use the configured project directory and approved development connection.
 Show the returned tool result. Do not infer success from server startup.
 ```
 
-On the CoCo CLI 1.2.8 interface, `cortex_code_agent` calls are independent. Send the context needed for each assignment. The tool accepts `prompt`, `workdir`, `connection`, `profile`, `model`, `allowed_tools`, `disallowed_tools`, and `bypass`; only `prompt` is required. Per-call overrides mean registration defaults are not an access boundary.
+`cortex_code_agent` calls are independent. Send the context needed for each assignment. As reviewed 2026-12-08, the tool accepts `prompt`, `workdir`, `connection`, `profile`, `model`, `allowed_tools`, `disallowed_tools`, and `bypass`; only `prompt` is required. Snowflake documentation does not publish this schema, so confirm it in Claude's `/mcp` tool view after each CLI update. Per-call overrides mean registration defaults are not an access boundary.
 
-**Before approving a call:** One delegation can start many inner actions. `allowed_tools` pre-approves matching tools; it is neither an exclusive allowlist nor a read-only SQL policy. `disallowed_tools` removes tools from the child's context. Do not add `--bypass` to fix a stalled approval. Inspect the actual arguments.
+**Before approving a call:** One delegation can start many inner actions. `allowed_tools` pre-approves matching tools; it is neither an exclusive allowlist nor a read-only SQL policy. `disallowed_tools` removes tools from the child's context. Do not add `--bypass` to fix a stalled approval. Inspect the actual arguments. The serve help text labels `--bypass` as recommended for MCP server use; do not follow that for delegated Snowflake work. Administrators can block bypass entirely through CoCo managed settings.
 
 The server also offers direct documentation and discovery tools. Use the smallest useful tool; a documentation lookup does not require an autonomous child. If you adapt the order-summary example to native MCP, use `cortex_code_agent` with `bypass=false` and `disallowed_tools=["*"]`.
 
@@ -216,10 +218,10 @@ This guides behavior; it does not enforce security.
 ## Reliable Operation
 
 - **One writer:** Do not let Claude and CoCo edit the same files or objects concurrently. Separate worktrees do not isolate a shared database schema. Keep commits, merges, pushes, and final review with Claude and you.
-- **Explicit sessions:** AI Kit supports session resume, but the reviewed `--resume-last` state is one per-user pointer with a 30-minute freshness check, not a task/account mapping. Use a known session ID tied to the same task, directory, and connection, or start fresh. Native MCP calls are independent. [Session implementation](https://github.com/Snowflake-Labs/snowflake-ai-kit/blob/e2a3cbb45a9a62b5648266c5777c1b2edb3f8579/plugins/cortex-code/scripts/router/session_state.py)
+- **Explicit sessions:** AI Kit supports session resume, but the reviewed `--resume-last` state is one per-user pointer with a 30-minute freshness check, not a task/account mapping. Use a known session ID (for the CoCo CLI itself, `cortex --resume <session_id>`) tied to the same task, directory, and connection, or start fresh. Native MCP calls are independent. [Session implementation, AI Kit 3.4.0](https://github.com/Snowflake-Labs/snowflake-ai-kit/blob/e2a3cbb45a9a62b5648266c5777c1b2edb3f8579/plugins/cortex-code/scripts/router/session_state.py)
 - **Completion evidence:** Inspect process status and the final structured result, including errors. Preserve PARTIAL and BLOCKED. An initialization event, readable answer, or exit code alone is insufficient.
 - **Timeouts:** Check what completed before retrying. A caller timeout does not prove the child stopped; submitted SQL may need separate cancellation or reconciliation.
-- **Overhead:** Batch related investigation into one small handoff. Both assistants can incur inference usage, plus any Snowflake compute invoked. Measure rather than promise savings.
+- **Overhead:** Batch related investigation into one small handoff. Both assistants can incur inference usage, plus any Snowflake compute invoked. Measure rather than promise savings. Delegated CoCo usage is recorded in the `CORTEX_CODE_CLI_USAGE_HISTORY` view; `SNOWFLAKE_COCO_USAGE_HISTORY` covers all CoCo surfaces.
 
 ## Data and Authority Boundaries
 
@@ -229,7 +231,7 @@ Keep parent approval, child tool permissions, local isolation, and Snowflake aut
 
 [Restricted Session Scope](https://docs.snowflake.com/en/user-guide/restricted-session-scope) can impose a server-side privilege ceiling without granting access. Verify the restriction in the child session, including effective roles and callable programs. Arbitrary alternate SQL clients must not be assumed to inherit agent-aware protections.
 
-Native MCP does not expose every CLI control, such as a named RSS startup option or a turn limit. If required controls cannot be enforced through your chosen interface, use a constrained documented CLI/SDK workflow or perform the task directly in CoCo. Never pass connection-file contents, private keys, tokens, or unrelated transcripts. Permission denial means stop, not change connection or increase privileges.
+Native MCP does not expose every CLI control. The documented CLI options `--with-restricted-session-scope <name>` and `--max-turns <n>`, and the `--sql-read-only` flag, are not offered by `cortex mcp serve` (reviewed 2026-12-08). CoCo applies Restricted Session Scope by default (CLI 1.1.87 and later), but verify the active scope in the child session with `/guardrails status` or equivalent evidence. If required controls cannot be enforced through your chosen interface, use a constrained documented CLI/SDK workflow or perform the task directly in CoCo. Never pass connection-file contents, private keys, tokens, or unrelated transcripts. Permission denial means stop, not change connection or increase privileges.
 
 ## Troubleshooting
 
@@ -258,7 +260,8 @@ Reader documentation only. Coding assistants can follow the repository's contrib
 
 - [Snowflake AI Kit](https://github.com/Snowflake-Labs/snowflake-ai-kit)
 - [Snowflake Cortex Code plugin listing](https://claude.com/plugins/snowflake-cortex-code)
-- [Versioned AI Kit implementation](https://github.com/Snowflake-Labs/snowflake-ai-kit/tree/e2a3cbb45a9a62b5648266c5777c1b2edb3f8579/plugins/cortex-code)
+- [AI Kit Cortex Code plugin](https://github.com/Snowflake-Labs/snowflake-ai-kit/tree/main/plugins/cortex-code)
+- [Coding Agent](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents-coding-agent)
 - [Snowflake VS Code extension documentation](https://docs.snowflake.com/en/user-guide/vscode-ext)
 - [CoCo CLI reference](https://docs.snowflake.com/en/user-guide/cortex-code/cli-reference)
 - [CoCo Agent SDK approval handling](https://docs.snowflake.com/en/user-guide/cortex-code-agent-sdk/user-input)

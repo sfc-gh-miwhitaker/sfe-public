@@ -177,8 +177,9 @@ CALL EMPLOYEE_IDS!ADD_REGEX(
 --    Autopilot scheduling is the default because no schedule keys are set.
 --    Tag map order matters: the first matching entry wins.
 ------------------------------------------------------------------------------
--- A profile that is set on a schema or database cannot be replaced
--- (error 398036). Detach it first so this script can be re-run.
+-- Replacing a profile that is set on a schema or database either detaches
+-- it (per the docs) or fails with error 398036 (observed 2026-11-05).
+-- Detach it first so this script can be re-run.
 ALTER SCHEMA SNOWFLAKE_EXAMPLE.PII_DATA UNSET CLASSIFICATION_PROFILE;
 
 CREATE OR REPLACE SNOWFLAKE.DATA_PRIVACY.CLASSIFICATION_PROFILE PII_PROFILE({

@@ -88,7 +88,8 @@ class ModelPolicyGuideTests(unittest.TestCase):
             self.assertNotRegex(
                 source, r"CORTEX_MODELS_ALLOWLIST\s*=\s*'(?!None')[^']+'"
             )
-        self.assertIn("disabled by default", self.readme)
+        self.assertIn("enabled by default", self.readme)
+        self.assertIn("January 2027", self.readme)
         self.assertIn("Grant these before removing broad access", self.readme)
 
     def test_local_markdown_links_resolve(self):

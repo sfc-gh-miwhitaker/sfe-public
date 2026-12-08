@@ -80,7 +80,7 @@ class ManagedSettingsTests(unittest.TestCase):
 class ReadmeTests(unittest.TestCase):
     def test_bypass_rows_are_complete(self):
         ids = re.findall(r"^\| (B\d+) \|", README, flags=re.M)
-        self.assertEqual(ids, [f"B{i}" for i in range(1, 23)])
+        self.assertEqual(ids, [f"B{i}" for i in range(1, 24)])
 
     def test_profile_references_the_sample_skill_by_its_own_name(self):
         skill = (ROOT / "examples" / "skills" / "governed-sql-review" / "SKILL.md").read_text(encoding="utf-8")

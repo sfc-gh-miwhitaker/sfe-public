@@ -105,6 +105,9 @@ CORTEX_CODE.CONFIG.ANALYST_PROFILE.
   ACTIVE_RESTRICTED_SESSION_SCOPES `[]`, CREATE TABLE outside USER$ succeeded,
   USE ROLE ACCOUNTADMIN succeeded. Repeated after two minutes. Desktop and
   Snowsight were not tested here; README tells readers to check per client.
+  Snowflake documentation states the session-policy RSS applies to
+  agent-active sessions "regardless of client"; this dated result does not
+  match, so re-test after each CLI upgrade (B19).
 - Agent-aware masking worked in that same CLI session (masked value seen).
 - RSS YAML: `extend:` must be top-level; under `privilege_scopes` it fails
   with `unknown property 'extend'`.

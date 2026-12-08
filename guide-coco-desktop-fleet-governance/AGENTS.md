@@ -20,8 +20,8 @@ script and unit tests.
 
 ## Snowflake Environment
 
-No objects stay deployed. Run SQL only on `sfsenorthamerica-mwhitaker_aws`
-via `snow sql -c`, never Snowhouse. `99_teardown.sql` removes the demo
+No objects stay deployed. Run SQL only on a dedicated test account, never a
+production or internal account, via `snow sql -c <test_connection>`. `99_teardown.sql` removes the demo
 objects. The CoCo CLI's Agent Connection (`cortexAgentConnectionName`)
 decides where prompts, profiles, and traces go; `-c` only moves SQL.
 
@@ -40,7 +40,7 @@ decides where prompts, profiles, and traces go; `-c` only moves SQL.
 python3 -m unittest discover -s guide-coco-desktop-fleet-governance/tests -v
 plutil -lint guide-coco-desktop-fleet-governance/examples/macos/*.mobileconfig
 cortex managed-settings encode guide-coco-desktop-fleet-governance/examples/managed-settings.json
-snow sql -c sfsenorthamerica-mwhitaker_aws -f guide-coco-desktop-fleet-governance/examples/snowsight/02_agent_session_scope.sql
+snow sql -c <test_connection> -f guide-coco-desktop-fleet-governance/examples/snowsight/02_agent_session_scope.sql
 bash guide-coco-desktop-fleet-governance/tests/redteam-macos.sh   # inside the CoCo Desktop agent
 python3 .github/scripts/expire-projects.py --check
 ```

@@ -34,12 +34,12 @@ table. Walkthrough uses a SIGMA_LAB copy of the storage shape.
 
 1. Re-read the Sigma input tables overview, warehouse views, create input
    tables, data entry permission, and connect-to-Snowflake pages.
-2. Check Sigma Tables status (public beta on 2026-11-03); update the preview
+2. Check Sigma Tables status (announced 2026-11-03, public beta the week of 2026-11-13); update the preview
    section if it reaches GA.
-3. Re-test live: Sigma SE demo instance (Okta) connected to mwhitaker_aws.
+3. Re-test live: Sigma SE demo instance (Okta) connected to your test account.
    Create an input table, edit in published mode, create a warehouse view,
    apply a filter, and inspect GET_DDL and the SIGDS_ tables as ACCOUNTADMIN.
-4. Run walkthrough.sql twice on mwhitaker_aws, then the tests and
+4. Run walkthrough.sql twice on the test account (`snow sql -c <test_connection> -f ...`), then the tests and
    `expire-projects.py --check`.
 
 ## Snowflake Objects

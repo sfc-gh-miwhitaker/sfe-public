@@ -21,7 +21,7 @@ Pair-programmed by SE Community + Cortex Code
 
 ## The One-Paragraph TL;DR
 
-CoWork combines Cortex Agents with structured and unstructured data, most Vega-Lite chart types, Deep Research (including web research when web search is enabled), persistent artifacts, recurring email reports, reusable user skills, PDF, Word, PowerPoint, and HTML generation, external MCP tools, user memory, and a native iOS app. Most of these are GA; chart customization and User Skills remain open Preview and may change. The important distinction is no longer "available versus coming" but **what is available, at what stage, and under which controls**.
+CoWork combines Cortex Agents with structured and unstructured data, most Vega-Lite chart types, interactive geospatial maps (Preview), Deep Research (including web research when web search is enabled), persistent artifacts, recurring email reports, reusable user skills, PDF, Word, PowerPoint, and HTML generation, external MCP tools, user memory, and the Snowflake mobile app. Most of these are GA; chart customization, User Skills, geospatial maps, and profiles remain open Preview and may change. The important distinction is no longer "available versus coming" but **what is available, at what stage, and under which controls**.
 
 ---
 
@@ -48,6 +48,7 @@ CoWork combines Cortex Agents with structured and unstructured data, most Vega-L
 | Artifacts | GA | Artifacts hub |
 | Shared conversations | GA | Conversation share menu |
 | Chart customization | Preview | Agent or semantic-view instructions |
+| Geospatial maps | Preview | Ask for a map in chat; map settings in Explore |
 | User Skills | Preview | `+` menu -> Skills; Capabilities -> Skills |
 | Automations | GA | Automations tab or conversation |
 | Document generation | GA | Ask for PDF, Word, PowerPoint, or HTML in chat |
@@ -56,7 +57,9 @@ CoWork combines Cortex Agents with structured and unstructured data, most Vega-L
 | CoCo Skill and Plugin Catalog | GA | `AI & ML` -> Skills and plugins; CoCo `+` or `/` menu |
 | User memory | Available; no separate stage published | Settings -> Memories |
 | Verified Answers | Available; no separate stage published | Responses grounded in verified queries |
-| iOS app | GA | App Store: Snowflake CoWork |
+| Snowflake mobile app (iOS, including iPad) | GA | App Store |
+| Snowflake mobile app (Android) | Preview | Google Play |
+| CoWork profiles (agent routing) | Preview | CoWork Admin; profile attached to the CoWork object |
 | Teams and Microsoft 365 Copilot | Available; no separate stage published | Microsoft AppSource |
 | Resource budgets | Available; no separate stage published | Budgets in Snowsight or SQL |
 | Per-user quotas | GA | Per-user quota settings in Snowsight or SQL |
@@ -73,6 +76,8 @@ The `+` button beside the message bar opens capabilities that are otherwise easy
 - **Upload file** adds local context to the thread.
 - **Agent** selects a specialist explicitly.
 - **Skills** runs or creates reusable user workflows when enabled.
+
+With a profile (Preview), type `@` to target an agent the profile contains.
 
 The menu is a capability launcher, not proof that every feature is GA or enabled for every user.
 
@@ -115,14 +120,14 @@ CoWork can analyze uploaded documents, spreadsheets, presentations, code/data fi
 
 ### 5. Artifacts -- Live References, Not Screenshots
 
-A saved chart or table artifact preserves its SQL query, visualization specification, and a viewer-specific cached snapshot. It can be revisited, refreshed, and shared without recreating the original prompt.
+A saved chart, table, or map (Preview) artifact preserves its SQL query, visualization specification, and a viewer-specific cached snapshot. It can be revisited, refreshed, and shared without recreating the original prompt.
 
 - The underlying query runs with the viewer's current credentials and respects RBAC, row access policies, and masking policies.
 - An artifact auto-refreshes when viewed more than 12 hours after the viewer's last view; it can also be refreshed manually.
 - Sharing sends a link, but a link is not an access grant. Recipients need access to the artifact itself and, to run its query, access to the source data.
 - Which roles may share is controlled per artifact type with account-level privileges such as `MANAGE ACCESS ON CHART ARTIFACTS` and `MANAGE ACCESS ON THREAD ARTIFACTS`, granted to `PUBLIC` by default.
-- The current artifact unit is one chart or table. Multi-tile collections, folders, and labels are not supported.
-- The manual chart editor supports bar, line, pie, and scatter charts. For other chart types, ask CoWork to change the chart.
+- The current artifact unit is one chart, table, or map. Multi-tile collections, folders, and labels are not supported. Snapshot-only maps (for example, from MCP results) do not refresh, and maps have no PNG export.
+- The manual chart editor supports bar, line, pie, and scatter charts. For other chart types, ask CoWork to change the chart. Maps do not use the editor; ask in chat or use map settings in Explore.
 - An ACCOUNTADMIN can turn off **Sharing artifacts and chats** account-wide under Data controls in the CoWork settings in Snowsight. When off, new sharing is blocked and non-owners lose access to shared artifacts, even with existing grants. Turning the setting off is not a substitute for revoking grants.
 
 ---
@@ -140,7 +145,7 @@ Shared conversations are GA and are stored as Thread artifacts, but they are not
 
 ### 7. Chart Customization -- Three Levels of Control (Preview)
 
-CoWork supports most Vega-Lite chart types, including area, heatmap, box plot, layered and dual-axis, faceted, error-bar, and text-annotation charts. Geographic map charts are not supported.
+CoWork supports most Vega-Lite chart types, including area, heatmap, box plot, layered and dual-axis, faceted, error-bar, and text-annotation charts. Geographic results can render as interactive maps (Preview) of latitude/longitude points, H3 hexagons, or GEOGRAPHY/GEOMETRY shapes. Maps use a separate map specification, so `<chart_customization>`, `vega_template`, and the manual chart editor do not apply to them.
 
 **Tier 1: Free-text guidance.** Add preferences inside a `<chart_customization>` block in agent orchestration instructions or semantic-view SQL-generation instructions. This is best-effort behavior.
 
@@ -201,7 +206,7 @@ For custom connectors that use `TYPE = OAUTH2`, set `OAUTH_REFRESH_TOKEN_VALIDIT
 
 ### 11. Document Generation -- PDF, Word, PowerPoint, and HTML
 
-Document generation is GA, including HTML output. CoWork can package a conversation's analysis as a PDF (`.pdf`), Word (`.docx`), PowerPoint (`.pptx`), or HTML (`.html`) file and display it inline. The associated agent must have the Cortex Agent code execution tool, which is GA, enabled. New agents created in Snowsight have the Code Execution toggle on by default.
+Document generation is GA, including HTML output. CoWork can package a conversation's analysis as a PDF (`.pdf`), Word (`.docx`), PowerPoint (`.pptx`), or HTML (`.html`) file and display it inline. The associated agent must have the Cortex Agent code execution tool, which is GA, enabled. In accounts where sandbox-by-default (`CORTEX_AGENT_SANDBOX_DEFAULT_ON`, a pending behavior change) is on, every agent request gets a sandbox and Agent Studio shows Sandbox Configuration instead of the toggle; otherwise new Snowsight agents have the Code Execution toggle on by default.
 
 - Ask for the format directly in chat and describe the audience and content.
 - Upload a PowerPoint template to guide deck styling. A PDF can be uploaded as a reference, but the output is not guaranteed to follow its layout.
@@ -235,7 +240,7 @@ Skill and plugin sharing is GA. CoCo skills and plugins are published as Cortex 
 
 ### 14. Mobile and Microsoft Surfaces
 
-The iOS app is GA and supports chat, agents, file and image attachments, voice input, citations, and role and warehouse selection. Do not assume every browser-only administration flow is available on mobile.
+The Snowflake mobile app runs on iOS (including iPad; CoWork on iOS is GA) and Android (Public Preview), and also includes CoCo for CoCo users. It supports chat, agents, file and image attachments, voice input, citations, and role and warehouse selection. Do not assume every browser-only administration flow is available on mobile.
 
 The Cortex Agents integration for Microsoft Teams and Microsoft 365 Copilot reuses the same agents as CoWork. It requires Microsoft and Snowflake administrator setup, Entra ID authentication, individual Snowflake users, and appropriate default-role access. Private Link is not supported for this integration, and accounts outside Azure US East 2 require consent for prompt and response processing there.
 
@@ -247,7 +252,7 @@ CoWork cost controls operate in credits, not raw token-count ceilings.
 
 - **Resource budgets** track monthly credit consumption for a CoWork object and can call stored procedures at thresholds, such as revoking access at 100 percent.
 - **Shared resource budgets** apply independent limits to tagged groups of users sharing the same CoWork object.
-- **Per-user quotas** (GA) provide daily, weekly, or monthly user-level credit limits on UTC cycles, with optional blocking across AI functions, Cortex Agents, CoWork, CoCo, and the AI Gateway. Warehouse spend can be tracked in a quota but is not blocked. Users can check the quotas that apply to them with the `SNOWFLAKE.LOCAL.MY_BUDGET_SUMMARY()` table function (GA).
+- **Per-user quotas** (GA) provide daily, weekly, or monthly user-level credit limits on UTC cycles, with optional blocking across AI functions, Cortex Agents, CoWork, CoCo, and the AI Gateway. Warehouse spend can be tracked in a quota but is not blocked. Quotas can select users by tag or role and override limits for specific users, with optional expiration. Blocking takes effect within minutes, with small overshoot possible. Users can check the quotas that apply to them with the `SNOWFLAKE.LOCAL.MY_BUDGET_SUMMARY()` table function (GA).
 - Budget enforcement is not instantaneous: standard enforcement can lag by up to eight hours; low-latency budgets can reduce that to about two hours.
 - Request-level telemetry is available in `SNOWFLAKE.ACCOUNT_USAGE.SNOWFLAKE_COWORK_USAGE_HISTORY`; that view can lag up to one hour, while SQL cost-attribution fields can lag up to eight hours. The organization equivalent in `SNOWFLAKE.ORGANIZATION_USAGE` can lag up to 24 hours, with SQL cost-attribution fields lagging up to 32 hours.
 
@@ -281,6 +286,8 @@ SHOW SNOWFLAKE INTELLIGENCES;
 ALTER SNOWFLAKE INTELLIGENCE SNOWFLAKE_INTELLIGENCE_OBJECT_DEFAULT ADD AGENT <db.schema.agent_name>;
 ```
 
+Profiles (Preview) go further: a profile is an agent with the `agent_router` tool that routes each question to the best agent for a user group, granted by USAGE. CoWork Admin creates profiles in `SNOWFLAKE_INTELLIGENCE.PROFILES`. A profile controls routing, not data access. If migrating from a Main Agent, detach it from the CoWork object rather than dropping it, because Automations call it directly.
+
 ### Restrict Users to CoWork Only
 
 `ALTER USER <user_name> SET ALLOWED_INTERFACES = (SNOWFLAKE_INTELLIGENCE);` limits a user to the CoWork interface. SCIM provisioning can set the same restriction with the `allowedInterfaces` attribute.
@@ -296,7 +303,7 @@ ALTER SNOWFLAKE INTELLIGENCE SNOWFLAKE_INTELLIGENCE_OBJECT_DEFAULT ADD AGENT <db
 | "Anyone with an artifact link can open it" | A link is not an access grant. Recipients need artifact access, and source-data access to refresh. |
 | "Artifacts refresh every time they're opened" | Live chart/table artifacts auto-refresh after more than 12 hours since the viewer's last view, or on manual refresh. |
 | "Shared conversations are live dashboards" | Shared conversations are static snapshots. Chart/table artifacts are live references. |
-| "Charts are limited to bar, line, and pie" | CoWork supports most Vega-Lite chart types; geographic maps are the notable exception. |
+| "Charts are limited to bar, line, and pie" | CoWork supports most Vega-Lite chart types, plus interactive geospatial maps (Preview) that use a separate map specification. |
 | "MCP connectors require no admin setup" | Admins configure API integrations, MCP server objects, grants, and agent attachment; each user then completes OAuth. |
 | "Automations can deliver to Slack" | Automations deliver by email only. |
 | "Budgets stop spend immediately" | Budget evaluation is periodic and enforcement can lag by hours. |
@@ -332,4 +339,4 @@ ALTER SNOWFLAKE INTELLIGENCE SNOWFLAKE_INTELLIGENCE_OBJECT_DEFAULT ADD AGENT <db
 - [Per-user quotas](https://docs.snowflake.com/en/user-guide/budgets/per-user-quotas)
 - [SNOWFLAKE_COWORK_USAGE_HISTORY view](https://docs.snowflake.com/en/sql-reference/account-usage/snowflake_cowork_usage_history_view)
 - [Share skills and plugins](https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code-skill-plugin-sharing)
-- [Snowflake CoWork on the App Store](https://apps.apple.com/us/app/snowflake-intelligence/id6755540372)
+- [Snowflake mobile app on the App Store](https://apps.apple.com/us/app/snowflake-intelligence/id6755540372)

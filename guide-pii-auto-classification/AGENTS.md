@@ -15,7 +15,7 @@ whole chain on synthetic data in one Run All; `sql/teardown.sql` removes it.
 
 ## Snowflake Environment
 
-Test account only (`sfsenorthamerica-mwhitaker_aws`), never Snowhouse.
+Use a dedicated test account, never a production or internal account.
 Objects: roles PII_CLASSIFICATION_ADMIN and PII_ANALYST, warehouse
 SFE_PII_CLASSIFICATION_WH, schemas SNOWFLAKE_EXAMPLE.PII_GOVERNANCE and
 SNOWFLAKE_EXAMPLE.PII_DATA.
@@ -32,7 +32,7 @@ SNOWFLAKE_EXAMPLE.PII_DATA.
 
 ```bash
 python3 -m unittest discover -s guide-pii-auto-classification/tests -v
-snow sql -c sfsenorthamerica-mwhitaker_aws -f guide-pii-auto-classification/sql/walkthrough.sql
+snow sql -c <test_connection> -f guide-pii-auto-classification/sql/walkthrough.sql
 python3 .github/scripts/expire-projects.py --check
 ```
 

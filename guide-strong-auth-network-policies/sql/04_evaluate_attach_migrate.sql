@@ -97,8 +97,14 @@ ALTER USER IDENTIFIER($svc_user) ADD PROGRAMMATIC ACCESS TOKEN IF NOT EXISTS SFE
     DAYS_TO_EXPIRY   = 90
     COMMENT          = 'Replaces password sign-in. Rotate before expiry.';
 
--- Option 2, key pair (no network policy requirement; keep the policy anyway):
---   ALTER USER IDENTIFIER($svc_user) SET RSA_PUBLIC_KEY = 'MIIBIjANBgkqh...';
+-- Option 2, key pair (no network policy requirement; keep the policy anyway).
+-- Named key pairs support a role restriction, expiry, and graceful rotation:
+--   ALTER USER IDENTIFIER($svc_user) ADD KEY PAIR SFE_MIGRATION_KEY
+--       PUBLIC_KEY = 'MIIBIjANBgkqh...'
+--       ROLE_RESTRICTION = 'SFE_NETPOL_PRACTICE_ROLE'
+--       DAYS_TO_EXPIRY = 365;
+--   Rotate later: ALTER USER ... ROTATE KEY PAIR SFE_MIGRATION_KEY PUBLIC_KEY = '...';
+--   Legacy form, still supported: ALTER USER ... SET RSA_PUBLIC_KEY = '...';
 -- Option 3, workload identity federation for jobs running in AWS, Azure,
 -- GCP, or with an OIDC issuer: ALTER USER ... SET WORKLOAD_IDENTITY = (...).
 
@@ -130,7 +136,10 @@ SHOW USER PROGRAMMATIC ACCESS TOKENS FOR USER IDENTIFIER($svc_user);
     E. ALTER USER IDENTIFIER($svc_user) REMOVE PROGRAMMATIC ACCESS TOKEN SFE_MIGRATION_PAT;
        By default a SERVICE user can generate and use a PAT only while a
        network policy (user-level or account-level) applies to it.
-    F. There is no way back to a password for a SERVICE user, and once your
-       account's strong authentication phase is enforced, LEGACY_SERVICE can
-       no longer be set. Do not run step F until step G shows the new method.
+    E. ALTER USER IDENTIFIER($svc_user) REMOVE KEY PAIR SFE_MIGRATION_KEY;
+       Removes the named key pair from Option 2, if you added one.
+    F. There is no way back to a password for a SERVICE user. LEGACY_SERVICE
+       cannot be set on any user once Phase 2 is enforced, and Phase 3
+       converts existing LEGACY_SERVICE users. Do not run step F until step G
+       shows the new method.
 ----------------------------------------------------------------------------*/

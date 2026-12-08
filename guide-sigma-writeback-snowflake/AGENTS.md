@@ -16,7 +16,7 @@ data in SIGMA_LAB and builds the contract layer in one Run All;
 
 ## Snowflake Environment
 
-Test account only (`sfsenorthamerica-mwhitaker_aws`), never Snowhouse.
+Test account only (`<org>-<account>`), never a production or internal account.
 Objects: roles SIGMA_SERVICE_ROLE and SIGMA_DATA_CONSUMER, user
 SIGMA_SERVICE_USER, warehouse SFE_SIGMA_WH, schemas
 SNOWFLAKE_EXAMPLE.SIGMA_WRITEBACK, SIGMA_LAB, SIGMA_ANALYTICS.
@@ -34,7 +34,7 @@ SNOWFLAKE_EXAMPLE.SIGMA_WRITEBACK, SIGMA_LAB, SIGMA_ANALYTICS.
 
 ```bash
 python3 -m unittest discover -s guide-sigma-writeback-snowflake/tests -v
-snow sql -c sfsenorthamerica-mwhitaker_aws -f guide-sigma-writeback-snowflake/sql/walkthrough.sql
+snow sql -c <test_connection> -f guide-sigma-writeback-snowflake/sql/walkthrough.sql
 python3 .github/scripts/expire-projects.py --check
 ```
 

@@ -3,7 +3,7 @@
  * Pair-programmed by SE Community + Cortex Code
  *
  * Run in the AWS SOURCE account as ACCOUNTADMIN, after 02_create_target.sql.
- * Creates: one failover group (everything replicable) + one client-redirect connection.
+ * Creates: one failover group (core account object types) + one client-redirect connection.
  * Change the three SET values only if you chose different names in step 02.
  */
 
@@ -13,7 +13,8 @@ SET TARGET_ACCOUNT_NAME = 'AZURE_DR';   -- account created in 02_create_target.s
 SET GROUP_NAME          = 'ACCOUNT_FG';
 SET CONNECTION_NAME     = 'PRIMARY_CONN'; -- becomes <org>-primary_conn.snowflakecomputing.com
 
--- One group, every replicable object type, every eligible database, 10-minute refresh.
+-- One group: core account object types, every eligible database, 10-minute refresh.
+-- Add EXTERNAL VOLUMES, LISTINGS, or PROFILES only if you use them (see README).
 -- The database list is read from the account at run time, so nothing is typed by hand.
 EXECUTE IMMEDIATE $$
 DECLARE

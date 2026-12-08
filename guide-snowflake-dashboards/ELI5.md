@@ -39,7 +39,7 @@ The library has three locks on sharing. A master switch turns sharing on or off 
 - **Turning the master switch off hides copies but keeps their guest lists.** Turning it back on restores access.
 - **Viewers need a warehouse and table access.** Without them, a shared dashboard shows nothing.
 - **Compute grows with viewers.** Give viewers their own small warehouse with a timeout and a spending cap.
-- **Some admin tools are not here yet.** You cannot yet list all artifacts or their grants with SQL.
+- **Some admin tools are still arriving.** SQL commands to list artifacts and their grants are rolling out; check whether your account has them yet.
 - **Deleted copies cannot be restored.** Moving or renaming a draft can disconnect it from its published copy.
 - **Upgraded old dashboards may show less.** They now use each viewer's access, not the owner's.
 

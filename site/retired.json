@@ -505,6 +505,14 @@
         "/guide-snowflake-ml-lifecycle/sql/lineage_audit.sql",
         "/guide-snowflake-ml-lifecycle/sql/monitoring_queries.sql"
       ]
+    },
+    "guide-mongodb-change-streams-notebook": {
+      "date": "2026-12-08",
+      "routes": [
+        "/guide-mongodb-change-streams-notebook/",
+        "/guide-mongodb-change-streams-notebook/README.html",
+        "/guide-mongodb-change-streams-notebook/README.md"
+      ]
     }
   }
 }

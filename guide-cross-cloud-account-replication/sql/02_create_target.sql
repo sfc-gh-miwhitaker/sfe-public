@@ -10,7 +10,8 @@
  * (The password is a credential; it must not be stored in this file.)
  */
 
-USE ROLE ORGADMIN;   -- or GLOBALORGADMIN in the organization account
+USE ROLE GLOBALORGADMIN;  -- in the organization account; use ORGADMIN only if your org has
+                          -- no organization account (ORGADMIN there is being phased out)
 
 -- Target region: pick one from SHOW REGIONS LIKE 'AZURE%' in 01_preflight.sql.
 -- Must be BUSINESS_CRITICAL to receive users, roles, warehouses, and integrations

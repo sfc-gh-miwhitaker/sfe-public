@@ -36,8 +36,9 @@ immediate result -> ALTER SCHEMA SET CLASSIFICATION_PROFILE for scheduled
 1. Re-read classify-intro, classify-auto, classify-ui-trust-center,
    classify-custom-using, classify-auto-exclude, classify-results,
    classify-troubleshooting, and tag-based-masking-policies.
-2. Check Preview status of Autopilot and AI mode; update labels.
-3. Change SQL in walkthrough.sql, run it twice on mwhitaker_aws (re-run
+2. Check Preview status of Autopilot (AI mode is GA since Dec 2026); update labels.
+3. Change SQL in walkthrough.sql, run it twice on a dedicated test account, never a production or internal account, with
+   `snow sql -c <test_connection> -f ...` (re-run
    proves idempotency), confirm tags and masked rows, then update README.
 4. Run tests and `expire-projects.py --check`.
 

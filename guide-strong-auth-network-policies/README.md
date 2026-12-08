@@ -46,7 +46,7 @@ Prefer plain language? Read [ELI5.md](ELI5.md).
 ## Before You Start
 
 - **Know your date.** Open **Governance & security » Trust Center » Overview** and select **View hub** in the Strong authentication tile. The hub lists at-risk users, shows your account's enforcement dates, and lets an administrator with MODIFY on the account extend them. Viewing it needs the `SNOWFLAKE.TRUST_CENTER_ADMIN` or `TRUST_CENTER_VIEWER` application role (ACCOUNTADMIN has it).
-- **What changes when.** Per the [deprecation plan](https://docs.snowflake.com/en/user-guide/security-mfa-rollout), the final phase rolls out per account from August 2026: human users cannot sign in with a password alone, password sign-in is blocked for every non-human user, and `LEGACY_SERVICE` users are converted to `SERVICE`. The previous phase (May to July 2026, per account) already made `LEGACY_SERVICE` unavailable for new or altered users. Dates vary by account and can be extended where migrations need more time.
+- **What changes when.** Per the [deprecation plan](https://docs.snowflake.com/en/user-guide/security-mfa-rollout), the final phase was scheduled per account for August to October 2026: human users cannot sign in with a password alone, password sign-in is blocked for every non-human user, and `LEGACY_SERVICE` users are converted to `SERVICE`. If your account is past its date, those changes are already in force and this guide is remediation. If an administrator extended the date, the Strong Authentication Hub shows the new deadline. The previous phase (May to July 2026) made `LEGACY_SERVICE` unavailable for new or altered users.
 - **Roles.** The read-only scripts need ACCOUNTADMIN, or a role with the `SNOWFLAKE.SECURITY_VIEWER` and `GOVERNANCE_VIEWER` database roles. Creating network policies and running the advisor needs SECURITYADMIN or higher.
 - **Data lag.** `ACCOUNT_USAGE.LOGIN_HISTORY` lags up to 2 hours and keeps 1 year. The advisor reads ingress history, which lags up to 4 hours.
 - **Pick a lookback that covers your slowest job.** The scripts default to 90 days. A quarterly extract needs more; the maximum is 365.
@@ -131,8 +131,8 @@ Change the three `SET` lines in script 04 to your user, its job role, and its po
 | B. Dry run | `EVALUATE_CANDIDATE_NETWORK_POLICY(POLICY_NAME, LOOKBACK_DAYS, USER_NAME)` | Every row with `IS_ALLOWED = 'NO'` is a real past sign-in that would have failed. Resolve each one |
 | C. Attach | `ALTER USER ... SET NETWORK_POLICY` | Affects only this user. The password still works, now only from allowlisted addresses |
 | D. Canary | failed sign-ins for this user since attach | Wait one full job cycle. A miss here costs a retry, not an outage, because you have not changed the credential yet |
-| E. Credential | `ALTER USER ... ADD PROGRAMMATIC ACCESS TOKEN ... ROLE_RESTRICTION ... DAYS_TO_EXPIRY` or set `RSA_PUBLIC_KEY` | A PAT for a service user needs the policy from C and, by default, a role restriction. The secret appears once; store it in the job's secret manager |
-| F. Cut over | update the job, confirm it runs, then `SET TYPE = SERVICE` and `UNSET PASSWORD` | `SERVICE` users cannot sign in with a password. There is no way back to `LEGACY_SERVICE` once it can no longer be set |
+| E. Credential | `ALTER USER ... ADD PROGRAMMATIC ACCESS TOKEN ... ROLE_RESTRICTION ... DAYS_TO_EXPIRY` or `ADD KEY PAIR ... ROLE_RESTRICTION ... DAYS_TO_EXPIRY` | A PAT for a service user needs the policy from C and, by default, a role restriction. The secret appears once; store it in the job's secret manager |
+| F. Cut over | update the job, confirm it runs, then `SET TYPE = SERVICE` and `UNSET PASSWORD` | `SERVICE` users cannot sign in with a password. There is no way back: `LEGACY_SERVICE` cannot be set once Phase 2 is enforced, and Phase 3 converts existing `LEGACY_SERVICE` users |
 | G. Verify | newest successful sign-ins for the user | `FIRST_AUTHENTICATION_FACTOR` should read `PROGRAMMATIC_ACCESS_TOKEN` or `RSA_KEYPAIR`, never `PASSWORD` |
 
 Rollback statements for C and E are at the bottom of the script.
@@ -146,7 +146,7 @@ Do it after every service user has its own policy, because a user-level policy r
 Run [`sql/05_monitor.sql`](sql/05_monitor.sql) weekly. It returns:
 
 1. **Rejected sign-ins in the last 7 days.** `ERROR_CODE` 390422 (`INCOMING_REQUEST_BLOCKED`) is a network-policy block; a new address for a known job usually means its host or vendor range changed.
-2. **PATs expiring within 14 days.** The default expiry is 15 days and the maximum is 365. An expired token fails as surely as a blocked address, so rotate early with `ALTER USER ... ROTATE PROGRAMMATIC ACCESS TOKEN`.
+2. **PATs and key pairs expiring within 14 days.** The default expiry is 15 days and the maximum is 365. An expired token fails as surely as a blocked address, so rotate early with `ALTER USER ... ROTATE PROGRAMMATIC ACCESS TOKEN`.
 3. **Service users with no network policy at all.**
 
 To automate it, wrap query 1 in a [Snowflake alert](https://docs.snowflake.com/en/user-guide/alerts) that fires when a 390422 row appears for a service user.
@@ -159,7 +159,8 @@ To automate it, wrap query 1 in a [Snowflake alert](https://docs.snowflake.com/e
 - **An empty policy blocks everything.** Per the docs, creating an empty network policy allows no IPv4 address at all. Script 03 never drafts an empty rule.
 - **A rule in use cannot be replaced.** `CREATE OR REPLACE NETWORK RULE` fails with 098509 while a policy references the rule. Change it with `ALTER NETWORK RULE ... SET VALUE_LIST`.
 - **Blocked always beats allowed.** An address in both lists is blocked.
-- **The auth policy can relax the PAT requirement** (`PAT_POLICY = (NETWORK_POLICY_EVALUATION = ENFORCED_NOT_REQUIRED)`). That removes the guardrail this guide relies on; prefer a real policy.
+- **The auth policy can relax the PAT requirement.** `PAT_POLICY = (NETWORK_POLICY_EVALUATION = ENFORCED_NOT_REQUIRED)` drops the requirement but still enforces any policy that applies; `NOT_ENFORCED` skips network policy evaluation for PAT sign-ins entirely. Both remove the guardrail this guide relies on; prefer a real policy.
+- **`TYPE=SERVICE_AGENT` users are exempt from the PAT network-policy requirement** and are excluded from these scripts. Attach a policy to them anyway if they hold PATs.
 - **Internal stages on AWS** are covered by network rules only after `ENFORCE_NETWORK_RULES_FOR_INTERNAL_STAGES` is enabled.
 - **IP addresses appear as `0.0.0.0`** for Snowsight and Snowpark Container Services sessions. Filter them out of every inventory.
 

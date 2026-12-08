@@ -101,7 +101,9 @@ The settings that matter on day one:
 | Scheduling | **Autopilot** (Open Preview) is the default: Snowflake decides when new tables are classified and reclassifies on a 30-day cadence. Setting `minimum_object_age_for_classification_days` or `maximum_classification_validity_days` switches to `'scheduling_mode': 'CUSTOM'`. | Keep Autopilot unless you have a reason to control timing. |
 | `classify_views` | Also classify views. | Leave `false` at first; views cost more. |
 | `snowflake_semantic_categories` | Classify only the listed categories, optionally limited by country (`'country_codes': ['US']`). | Use when you need, for example, only GDPR-relevant categories. |
-| `ai_mode` | Open Preview. Uses an LLM to find additional categories. Adds token charges on top of classification compute. | Try it on a test schema before enabling broadly. |
+| `ai_mode` | Generally available (Dec 2026, AWS and Azure regions). Uses an LLM that Snowflake selects per region to find additional categories; you cannot choose the model. LLM usage is billed separately as `AI_SENSITIVE_DATA_CLASSIFICATION`. | Try it on a test schema before enabling broadly. |
+
+You may also see a banner on a database's details page or in the Trust Center recommending classification (rolling out in phases). Its button creates or updates a classification profile for that database in one step; review the resulting profile under **Trust Center » Data Security » Settings**.
 
 Check what you created with `SELECT governance_db.sch.pii_profile!DESCRIBE();`.
 
@@ -246,16 +248,18 @@ The tag works on a schema, table, or column. In the Trust Center, the setting is
 
 ### Change a profile
 
-Use the profile's methods (`SET_TAG_MAP`, `SET_CUSTOM_CLASSIFIERS`, `SET_AI_MODE`, `ENABLE_AUTO_SCHEDULING_MODE`) to change an attached profile in place. `CREATE OR REPLACE` on a profile that is still set on a database or schema fails with error `398036 ... attached to one or more entities`; unset it first, replace it, then set it again.
+Use the profile's methods (`SET_TAG_MAP`, `SET_CUSTOM_CLASSIFIERS`, `SET_AI_MODE`, `ENABLE_AUTO_SCHEDULING_MODE`) to change an attached profile in place. Avoid `CREATE OR REPLACE` on a profile that is in use. The CREATE CLASSIFICATION_PROFILE reference says it detaches the profile from every database and schema and turns automatic classification off; in this guide's test run (2026-11-05) it instead failed with error `398036 ... attached to one or more entities`. Either way, if you must replace it, unset it, replace it, then set it again.
 
 ### Cost
 
 ```sql
-SELECT usage_date, credits_used
+SELECT usage_date, service_type, credits_used
 FROM SNOWFLAKE.ACCOUNT_USAGE.METERING_DAILY_HISTORY
-WHERE service_type = 'SENSITIVE_DATA_CLASSIFICATION'
-ORDER BY usage_date DESC;
+WHERE service_type IN ('SENSITIVE_DATA_CLASSIFICATION', 'AI_SENSITIVE_DATA_CLASSIFICATION')
+ORDER BY usage_date DESC, service_type;
 ```
+
+With AI mode on, LLM usage appears as a second service type, `AI_SENSITIVE_DATA_CLASSIFICATION`.
 
 In Snowsight: **Admin » Cost management » Consumption**, Service Type **Sensitive Data Classification**. Rates are in the [Snowflake Service Consumption Table](https://www.snowflake.com/legal-files/CreditConsumptionTable.pdf). Keep costs predictable by leaving views excluded, skipping staging and log schemas that hold copies of data already classified elsewhere, and enabling AI mode only where standard classification misses things.
 
@@ -271,7 +275,7 @@ In Snowsight: **Admin » Cost management » Consumption**, Service Type **Sensit
 | `mapped to multiple masking policies` | Tags on the column carry more than one masking policy for its data type. Unset the policy from one of the tags. |
 | `invalid custom classifier configuration` (event table) | Fix the regex, category, or threshold in the custom classifier. |
 
-Detailed errors are written to your account's event table under `scope:name = 'snow.automatic_sensitive_data_classification'`; filter `RECORD_ATTRIBUTES:"event_type"` on `CLASSIFICATION_ERROR` or `TAGGING_ERROR`. After three consecutive failures, Snowflake retries a table at most once every 22 hours.
+Detailed errors are written to your account's event table under `scope:name = 'snow.automatic_sensitive_data_classification'`; filter `RECORD_ATTRIBUTES:"event_type"` on `CLASSIFICATION_ERROR` or `TAGGING_ERROR`. After three consecutive failures, Snowflake retries a table at most once every 22 hours; non-retryable failures such as timeouts are logged on the first occurrence and retried only after the profile's reclassification interval. Retryable failures reach the event table and `DATA_CLASSIFICATION_LATEST` only after the third consecutive failure.
 
 ## Common misconceptions
 

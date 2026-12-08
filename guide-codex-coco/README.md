@@ -1,6 +1,6 @@
 ![Guide](https://img.shields.io/badge/Type-Guide-blue)
 ![No Deploy](https://img.shields.io/badge/Deploy-None-lightgrey)
-![Expires](https://img.shields.io/badge/Expires-2026--12--07-orange)
+![Expires](https://img.shields.io/badge/Expires-2027--02--06-orange)
 ![Status](https://img.shields.io/badge/Status-Active-success)
 
 # Use Codex with CoCo for Snowflake Work
@@ -11,7 +11,7 @@ Keep building in OpenAI Codex. Connect Cortex Code (CoCo) as a native MCP tool f
 
 Pair-programmed by SE Community + Cortex Code
 
-**Created:** 2026-10-09 | **Last verified:** 2026-10-08 | **Expires:** 2026-12-07 | **Status:** ACTIVE
+**Created:** 2026-10-09 | **Last verified:** 2026-12-08 | **Expires:** 2027-02-06 | **Status:** ACTIVE
 
 > **No support provided.** Reference only; validate before production use.
 
@@ -69,7 +69,7 @@ No Snowflake infrastructure is deployed. Registering MCP changes Codex's configu
 
 ## Recommended: Native MCP
 
-Codex starts CoCo as a local process and calls its `cortex_code_agent` tool. They communicate over standard input and output (stdio). On the CoCo CLI 1.2.8 interface, each agent call is independent: send the context needed for that assignment.
+Codex starts CoCo as a local process and calls its `cortex_code_agent` tool. They communicate over standard input and output (stdio). On the CoCo CLI interface reviewed on 2026-12-08 (1.2.58), each agent call is independent: send the context needed for that assignment.
 
 ### 1. Check CoCo
 
@@ -80,6 +80,8 @@ cortex mcp serve --help
 ```
 
 Keep connection output private. Confirm the last command describes **Start Cortex Code as an MCP server over stdio**, not generic MCP management help. A successful exit code alone does not prove the subcommand exists. If the CLI reports an unsupported version, update through your approved process.
+
+`cortex mcp serve` is not listed in the [CLI reference](https://docs.snowflake.com/en/user-guide/cortex-code/cli-reference) as of 2026-12-08; rely on its `--help` output. Its help text recommends `--bypass` for MCP server use; this guide does not, because bypass auto-approves every inner tool call.
 
 ### 2. Register the server
 
@@ -92,7 +94,7 @@ codex mcp add coco-snowflake -- \
   cortex mcp serve --connection "$COCO_CONNECTION" --workdir "$PWD"
 ```
 
-Codex normally stores this in `~/.codex/config.toml`, shared by its local clients. The registration captures this project's absolute path: do not reuse it for another checkout without checking the directory. For separate projects, use distinct registrations or trusted project-scoped configuration. Use `/mcp` to inspect the active server. [Codex MCP documentation](https://developers.openai.com/codex/mcp)
+Codex normally stores this in `~/.codex/config.toml`, shared by its local clients. The registration captures this project's absolute path: do not reuse it for another checkout without checking the directory. For separate projects, use distinct registrations or trusted project-scoped configuration. Use `/mcp` to inspect the active server. [Codex MCP documentation](https://learn.chatgpt.com/docs/extend/mcp?surface=cli)
 
 ### 3. Prove the round trip
 
@@ -116,6 +118,16 @@ Before a data-connected assignment, inspect the resolved connection and director
 The discovered agent tool accepts `prompt`, `workdir`, `connection`, `profile`, `model`, `allowed_tools`, `disallowed_tools`, and `bypass`. Only `prompt` is required. Do not invent additional JSON controls.
 
 **One delegation can authorize many inner actions.** `allowed_tools` pre-approves matching tools; it is neither an exclusive allowlist nor a read-only SQL policy. `disallowed_tools` removes tools from the child's context. The caller can request broad authority through `bypass`. **Do not add `--bypass` to solve stalled approval.** Inspect the exact tool arguments and protect the account and local environment independently.
+
+Codex also supports per-server controls in `config.toml`: `enabled_tools` and `disabled_tools`, `default_tools_approval_mode` (`auto`, `prompt`, `writes`, or `approve`), per-tool `approval_mode`, `tool_timeout_sec` (default 60), and `startup_timeout_sec` (default 10). For example:
+
+```toml
+[mcp_servers.coco-snowflake]
+default_tools_approval_mode = "prompt"
+tool_timeout_sec = 300
+```
+
+Use `enabled_tools` to expose only the CoCo tools this workflow needs. These are Codex-side approval controls, not Snowflake privilege limits.
 
 Codex documents a default MCP tool timeout of 60 seconds. Raise it deliberately for a bounded task. A timeout means the caller stopped waiting, not proof that all child work or submitted SQL stopped.
 
@@ -150,13 +162,13 @@ Codex retains API, file-edit, and Git ownership. Approve changes separately. Thi
 
 ## Alternative: AI Kit Routing
 
-[Snowflake AI Kit](https://github.com/Snowflake-Labs/snowflake-ai-kit) packages hooks, routing instructions, and a CoCo launcher. Consider it only after reviewing the Codex-specific behavior against your team's required controls. Do not combine it with native MCP for the same workflow initially or with the older `subagent-cortex-code` project.
+[Snowflake AI Kit](https://github.com/Snowflake-Labs/snowflake-ai-kit) packages hooks, routing instructions, and a CoCo launcher. Consider it only after reviewing the Codex-specific behavior against your team's required controls. Do not combine it with native MCP for the same workflow initially or with the older `subagent-cortex-code` project. Snowflake documents the AI Kit routing plugin for Claude Code; the Codex path is not covered in Snowflake documentation as of 2026-12-08.
 
 ### Read this before installing
 
 In the reviewed **AI Kit 3.4.0 Codex path**:
 
-- The launcher uses `--dangerously-allow-all-tool-calls` and `--no-mcp`.
+- The launcher uses `--dangerously-allow-all-tool-calls` and `--no-mcp` (still the case in reviewed AI Kit 3.7.2, checked 2026-12-08).
 - It validates the selected envelope before launch but does not apply the Claude path's per-tool gate. **Selecting `RO` does not enforce read-only execution on this path.**
 - Skills needing external MCP tools lose those connections.
 - The upstream README says the approval-mode wrapper remains a simulation; validating configuration does not implement interactive approval.
@@ -225,7 +237,7 @@ This guides behavior; it does not enforce security.
 
 Keep parent approval, child tool permissions, local isolation, and Snowflake authority separate. Codex's plan mode does not automatically make CoCo read-only. Do not assume Codex's sandbox covers every MCP subprocess or that a Desktop restriction transfers to a CLI child.
 
-[Restricted Session Scope](https://docs.snowflake.com/en/user-guide/restricted-session-scope) can impose a server-side privilege ceiling without granting access. Verify the restriction in the child session, including effective roles and callable programs. Arbitrary alternate SQL clients must not be assumed to inherit agent-aware protections.
+[Restricted Session Scope](https://docs.snowflake.com/en/user-guide/restricted-session-scope) can impose a server-side privilege ceiling without granting access. Restricted Session Scope is generally available. Administrators enforce it through a session policy's `AGENT_RESTRICTED_SESSION_SCOPE`. Recent CoCo CLI releases apply default SQL guardrails automatically; `cortex mcp serve` exposes no named-RSS or `--sql-read-only` option, so rely on an admin-managed RSS for a server-side ceiling. Verify the restriction in the child session, including effective roles and callable programs. Arbitrary alternate SQL clients must not be assumed to inherit agent-aware protections.
 
 Native MCP does not expose every CLI control, such as a named RSS startup option or a turn limit. If required controls cannot be enforced through your chosen interface, use a constrained documented CLI/SDK workflow or perform the task directly in CoCo. Never pass connection-file contents, private keys, tokens, or unrelated transcripts. Permission denial means stop, not change connection or increase privileges.
 
@@ -247,7 +259,7 @@ Reader documentation only. Coding assistants can follow the repository's contrib
 
 ## Related Guides
 
-- [Codex MCP configuration](https://developers.openai.com/codex/mcp)
+- [Codex MCP configuration](https://learn.chatgpt.com/docs/extend/mcp?surface=cli)
 - [Official Snowflake extension for VS Code](https://marketplace.visualstudio.com/items?itemName=snowflake.snowflake-vsc)
 - [CoCo CLI installation and connections](https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code-cli)
 - [Restricted Session Scope](https://docs.snowflake.com/en/user-guide/restricted-session-scope)

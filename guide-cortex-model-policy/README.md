@@ -1,6 +1,6 @@
 ![Guide](https://img.shields.io/badge/Type-Guide-blue)
 ![No Deploy](https://img.shields.io/badge/Deploy-None-lightgrey)
-![Expires](https://img.shields.io/badge/Expires-2026--12--05-orange)
+![Expires](https://img.shields.io/badge/Expires-2027--02--06-orange)
 ![Status](https://img.shields.io/badge/Status-Active-success)
 
 # Choose Which AI Models Your Snowflake Users Can Use
@@ -11,7 +11,7 @@ Your organization decides which models it approves. Use Snowflake's model applic
 
 Pair-programmed by SE Community + Cortex Code
 
-**Created:** 2026-10-06 | **Last verified:** 2026-10-06 | **Expires:** 2026-12-05 | **Status:** ACTIVE
+**Created:** 2026-10-06 | **Last verified:** 2026-12-08 | **Expires:** 2027-02-06 | **Status:** ACTIVE
 
 > **No support provided.** Reference only; validate before production use.
 
@@ -19,7 +19,7 @@ Pair-programmed by SE Community + Cortex Code
 
 ## Quick Start
 
-**The policy: approve models explicitly, rather than allow everything except today's unwanted model.** There is no deny override that cancels an inherited all-models grant. `CORTEX-MODEL-ROLE-ALL` includes future models. Individual model grants do not. [Model access documentation](https://docs.snowflake.com/en/user-guide/snowflake-cortex/aisql-privileges-and-access#label-cortex-llm-rbac)
+**The policy: approve models explicitly, rather than allow everything except today's unwanted model.** There is no deny override that cancels an inherited all-models grant. `CORTEX-MODEL-ROLE-ALL` includes future models. Individual model grants do not. [Model access documentation](https://docs.snowflake.com/en/user-guide/snowflake-cortex/governance-and-availability/model-access-control#label-cortex-llm-rbac)
 
 1. **Inventory.** Open [the read-only worksheet](sql/01_inventory.sql) in Snowsight using `ACCOUNTADMIN`. Run its sections in order and save the results privately. Nothing in this worksheet grants or revokes access.
 2. **Choose.** Select the exact models your organization approves, including models required by existing AI functions and search workloads. The worksheet generates commands; it does not decide approval for you.
@@ -44,7 +44,7 @@ All current and future model access
     -> users' effective privileges
 ```
 
-There can also be a separate customer-managed grant directly to `PUBLIC` or another account role. **Both paths can exist at once.** Removing only one leaves the other intact. [Bootstrap documentation](https://docs.snowflake.com/en/user-guide/snowflake-cortex/aisql-privileges-and-access#label-cortex-model-role-all-bootstrap)
+There can also be a separate customer-managed grant directly to `PUBLIC` or another account role. **Both paths can exist at once.** Removing only one leaves the other intact. [Bootstrap documentation](https://docs.snowflake.com/en/user-guide/snowflake-cortex/governance-and-availability/model-access-control#label-cortex-model-role-all-bootstrap)
 
 Seeing a model in a catalog or picker does not establish that it processed any data. Establish actual use from the relevant product's usage records, not from its presence in a list.
 
@@ -77,7 +77,7 @@ The generated grants target **account role `PUBLIC`**: a shared approved baselin
 
 Check lifecycle and regional availability alongside the menu. A model role's existence is not approval, proof of general availability, or proof that it works in your region. Do not generate approval by a vendor prefix or by "everything except this name." Save the exact selected names as the policy record.
 
-Before continuing, verify required grants for service users, stored procedures, Native Apps, and embedding/search workloads with their actual execution contexts. **Do not assume a `PUBLIC` grant reaches every execution context.** [Migration guidance](https://docs.snowflake.com/en/user-guide/snowflake-cortex/aisql-privileges-and-access#label-cortex-llm-migrate-to-rbac)
+Before continuing, verify required grants for service users, stored procedures, Native Apps, and embedding/search workloads with their actual execution contexts. **Do not assume a `PUBLIC` grant reaches every execution context.** [Migration guidance](https://docs.snowflake.com/en/user-guide/snowflake-cortex/governance-and-availability/model-access-control#label-cortex-llm-migrate-to-rbac)
 
 ### 3. Remove all-model access through both paths
 
@@ -92,7 +92,7 @@ CALL SNOWFLAKE.LOCAL.REVOKE_FROM_PUBLIC_APPLICATION_ROLE(
 SHOW GRANTS TO APPLICATION ROLE SNOWFLAKE.PUBLIC;
 ```
 
-Confirm the grant is gone. A raw revoke from account role `PUBLIC` does **not** remove this bootstrap grant or persist the bootstrap opt-out across upgrades.
+The caller needs the `SNOWFLAKE.SNOWFLAKE_PUBLIC_GRANT_ADMIN` application role; `ACCOUNTADMIN` has it. Confirm the grant is gone. A raw revoke from account role `PUBLIC` does **not** remove this bootstrap grant or persist the bootstrap opt-out across upgrades.
 
 **Customer-managed grants:** the inventory worksheet produces `REVOKE_SQL` and `RESTORE_SQL` for direct all-model grants to account roles other than `ACCOUNTADMIN`. Review the recipients, save recovery commands privately, then execute the approved revokes. If there is a direct grant to `PUBLIC`, its revoke is:
 
@@ -106,9 +106,11 @@ Use that statement only for a direct grant shown in the inventory. Inspect other
 
 For each unapproved model, run its generated `INSPECT_SQL`. Follow any account-role recipients through `SHOW GRANTS OF ROLE` to find inheriting roles and users. Inspect nested application-role recipients too. Check the real user's secondary roles and any application/service execution role. Save the grants you intend to remove and review their workload impact.
 
+Snowflake's 2026 migration (August 17 to September 4, 2026) backfilled model application roles, including embedding models, to `PUBLIC`. Review those grants with the same approve-or-revoke decision as text models.
+
 Use the [targeted revoke generator](docs/01-OPERATIONS.md#generate-a-targeted-revoke) to produce paired removal/recovery commands from one model's current recipients. Repeat for **every model outside the approved list**. Removing an individual grant cannot counteract an `ALL` grant left elsewhere.
 
-`ACCOUNTADMIN` always has access to all models, including when active as a secondary role. These controls restrict non-admin use; they do not impose an immutable ban on administrators. Grant administrators can also change the policy. [Access-control caveats](https://docs.snowflake.com/en/user-guide/snowflake-cortex/aisql-privileges-and-access#label-cortex-llm-access-control)
+`ACCOUNTADMIN` always has access to all models, including when active as a secondary role. These controls restrict non-admin use; they do not impose an immutable ban on administrators. Grant administrators can also change the policy. [Access-control caveats](https://docs.snowflake.com/en/user-guide/snowflake-cortex/governance-and-availability/model-access-control#label-cortex-llm-access-control)
 
 ### 5. Disable the legacy fallback
 
@@ -118,9 +120,9 @@ After approved grants are in place, remove the second authorization path while i
 ALTER ACCOUNT SET CORTEX_MODELS_ALLOWLIST = 'None';
 ```
 
-`'None'` means **no allowlist fallback**, not "deny every model regardless of grants." Before `2026_07` enforcement, a model can pass through RBAC **or** the legacy allowlist. After enforcement, RBAC alone controls access. Do not set a new comma-separated allowlist or try to restore its previous value. Since August 5, 2026, the only permitted parameter change is `'None'`.
+`'None'` means **no allowlist fallback**, not "deny every model regardless of grants." Before `2026_07` enforcement, a model can pass through RBAC **or** the legacy allowlist. After enforcement, RBAC alone controls access. Do not set a new comma-separated allowlist or try to restore its previous value. Since August 5, 2026, the only permitted parameter change is `'None'`. Snowflake's one-time migration may already have converted your allowlist into model grants on `PUBLIC`; treat those as unreviewed grants.
 
-As of October 6, 2026, the published `2026_07` bundle is disabled by default; its account-specific state determines enforcement. Default enablement is planned for October, with full retirement targeted for November 18, subject to change. **Do not enable an entire behavior-change bundle as an incidental step in model filtering.** It contains unrelated changes. [BCR-2378](https://docs.snowflake.com/en/release-notes/bcr-bundles/2026_07/bcr-2378) | [Bundle history](https://docs.snowflake.com/en/release-notes/bcr-bundles/2026_07_bundle)
+As of December 8, 2026, the `2026_07` bundle is enabled by default (since the 10.37 release, October 8-16, 2026), but an administrator can still disable it per account to opt out. Check your account's state rather than assuming it. Snowflake plans to make the bundle generally enabled in January 2027, when `CORTEX_MODELS_ALLOWLIST` is fully retired; dates are subject to change. **Do not change an entire behavior-change bundle as an incidental step in model filtering.** It contains unrelated changes. [BCR-2378](https://docs.snowflake.com/en/release-notes/bcr-bundles/2026_07/bcr-2378) | [Bundle history](https://docs.snowflake.com/en/release-notes/bcr-bundles/2026_07_bundle)
 
 ## Verify the Result
 
@@ -140,8 +142,9 @@ The inventory worksheet generates `TEST_SQL` from model names before restriction
 - [ ] The excluded model returns an authorization error, either as a query failure or in the returned `error` field. A null response alone, unsupported-model error, unavailable-region error, timeout, or end-of-life failure is not proof of model RBAC enforcement.
 - [ ] The user reconnects to the actual application with the intended role. CoCo's documented model picker behavior, across Snowsight/Desktop/CLI, is to show models the current role can access. Check both the picker and an actual request.
 - [ ] The same restriction holds with the user's **normal secondary-role configuration**, not only the isolated test session. If enabling normal secondary roles restores access, resolve that grant path before declaring success.
+- [ ] For the Cortex REST API and Cortex AI Gateway, wait at least 5 minutes after grant or revoke changes before running acceptance tests.
 - [ ] Existing approved workloads still work, including their execution roles and required embedding models.
-- [ ] If the policy covers embedding models, `2026_07` is `ENABLED` or `RELEASED`, and an approved embedding operation succeeds while an excluded, otherwise supported embedding model fails authorization. If the bundle is `DISABLED`, embedding-model restrictions are **not enforced by model RBAC**; record that coverage gap and do not sign off account-wide approved-only coverage. Bundle enablement requires its own change review.
+- [ ] If the policy covers embedding models, `2026_07` is `ENABLED` or `RELEASED`, and an approved embedding operation succeeds while an excluded, otherwise supported embedding model fails authorization. If the bundle is `DISABLED`, embedding-model restrictions are **not enforced by model RBAC**; record that coverage gap and do not sign off account-wide approved-only coverage. Because `2026_07` is now enabled by default, a `DISABLED` result means an administrator opted out; record that decision too. Re-enabling the bundle requires its own change review.
 - [ ] Reinspection shows no unapproved model grants or broad grants reachable by the intended users. Record the account, user, role, secondary-role state, model IDs, results, and query IDs privately.
 
 Run the same acceptance checks through each production surface you use. A SQL test alone does not certify every managed service, external API, or custom model endpoint. See [operational checks and recovery](docs/01-OPERATIONS.md).
@@ -202,7 +205,8 @@ For Cortex Code and compatible tools, [AGENTS.md](AGENTS.md) describes this guid
 
 ## Related Guides
 
-- [Snowflake model access controls](https://docs.snowflake.com/en/user-guide/snowflake-cortex/aisql-privileges-and-access#label-cortex-llm-access-control)
+- [Snowflake model access controls](https://docs.snowflake.com/en/user-guide/snowflake-cortex/governance-and-availability/model-access-control)
+- [AI function privileges](https://docs.snowflake.com/en/user-guide/snowflake-cortex/aisql-privileges-and-access)
 - [Cortex Analyst model controls](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-analyst#control-models-used-by-cortex-analyst)
 - [Cross-region inference boundaries](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cross-region-inference)
 

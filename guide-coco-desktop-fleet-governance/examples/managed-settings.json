@@ -3,7 +3,8 @@
   "permissions": {
     "deny": [
       "mcp(*)",
-      "skill(remote:*)"
+      "skill(remote:*)",
+      "plugin(*)"
     ],
     "defaultMode": "allow",
     "dangerouslyAllowAll": false

@@ -25,7 +25,7 @@ Pair-programmed by SE Community + Cortex Code
 | --- | --- | --- | --- | --- |
 | 1 | AWS source | ACCOUNTADMIN | [`01_preflight.sql`](sql/01_preflight.sql) | Read-only: edition, Azure regions, existing groups, generated database list, objects that won't replicate |
 | 2 | Org admin | ORGADMIN / GLOBALORGADMIN | [`02_create_target.sql`](sql/02_create_target.sql) | Creates the Business Critical Azure account; enables replication on both accounts |
-| 3 | AWS source | ACCOUNTADMIN | [`03_source_aws.sql`](sql/03_source_aws.sql) | Creates the failover group (all replicable types, all eligible databases) and the connection |
+| 3 | AWS source | ACCOUNTADMIN | [`03_source_aws.sql`](sql/03_source_aws.sql) | Creates the failover group (users, roles, warehouses, resource monitors, integrations, network policies, account parameters, all eligible databases) and the connection |
 | 4 | Azure target | ACCOUNTADMIN | [`04_target_azure.sql`](sql/04_target_azure.sql) | Creates the replicas; the first full refresh starts automatically |
 | 5 | Azure target | ACCOUNTADMIN | [`05_verify_and_cutover.sql`](sql/05_verify_and_cutover.sql) | Checks refresh health; commented cutover block for when you're ready |
 
@@ -49,6 +49,13 @@ Any database or account object type can belong to only one replication or failov
 
 `REPLICATION_SCHEDULE = '10 MINUTE'` sets your typical recovery point. Shorten it only if your workload needs it: more frequent refreshes cost more compute. For a contractual RPO target, see [Optimized Refresh and RPO Assurance](https://docs.snowflake.com/en/user-guide/account-replication-config#optimized-refresh-and-rpo-assurance).
 
+**Optional refresh modes.** The scripts use the classic refresh mode. Snowflake now recommends two generally available alternatives. Both change how replication is billed, so opt in deliberately:
+
+- **Optimized Refresh** (`ALTER FAILOVER GROUP ACCOUNT_FG SET OPTIMIZED_REFRESH = TRUE;` in AWS) processes only metadata changes on each refresh. It is billed per TB replicated plus per changed object above a monthly free allowance, instead of refresh compute. It requires a schedule of 6 hours or less. Undo with `UNSET OPTIMIZED_REFRESH`.
+- **RPO Assurance** (`RPO_ASSURANCE = TRUE`, no schedule) targets a 30-minute recovery point, but its SLA does **not** cover cross-cloud pairs such as AWS to Azure.
+
+The first refresh after switching is a full bootstrap, and changing group membership forces a full refresh. Rates: [Pricing for Optimized Refresh and RPO Assurance](https://docs.snowflake.com/en/user-guide/account-replication-cost).
+
 ## What does not move: do these in Azure after step 4
 
 Replication copies objects. It does not copy cloud-side trust, private networking, or MFA enrollments. Step 1, query 6, lists the tables affected in your account.
@@ -60,6 +67,7 @@ Replication copies objects. It does not copy cloud-side trust, private networkin
 | **Auto-ingest pipes, directory table auto-refresh** | Create the notification path for the new account (SQS subscription for S3 buckets). Refresh pipes after switching. |
 | **Private connectivity, Tri-Secret Secure** | Not enabled on targets by default. Configure Azure Private Link and TSS yourself, then add a DNS CNAME for the connection URL. |
 | **MFA** | Users enroll again the first time they sign in to the Azure account. |
+| **Iceberg tables** | Snowflake-managed Iceberg tables replicate only if their external volumes are in the group: add `EXTERNAL VOLUMES` to `OBJECT_TYPES` and set `ALLOWED_EXTERNAL_VOLUMES` (Open Preview). Externally managed Iceberg tables are not replicated. `ALTER ... SET OBJECT_TYPES` replaces the whole list, so repeat every existing type. |
 | **External tables, hybrid tables, event tables, temp tables** | Not replicated. Recreate them in Azure, or move them off before cutover. |
 | **Inbound shares / Marketplace databases** | Not replicated. Get them again in Azure from the provider or listing. |
 | **REPLICATE / FAILOVER privileges** | Not replicated. Grant them in both accounts if a non-ACCOUNTADMIN role will refresh or fail over. |
@@ -73,21 +81,29 @@ Step 3 prints a URL like `<org>-primary_conn.snowflakecomputing.com`. Move drive
 
 ```sql
 SELECT user_name, reported_client_type, connection, COUNT(*) AS logins
-  FROM TABLE(INFORMATION_SCHEMA.LOGIN_HISTORY(DATEADD('hour', -72, CURRENT_TIMESTAMP()), CURRENT_TIMESTAMP()))
+  FROM SNOWFLAKE.ACCOUNT_USAGE.LOGIN_HISTORY
+ WHERE event_timestamp >= DATEADD('day', -7, CURRENT_TIMESTAMP())
+   AND is_success = 'YES'
  GROUP BY user_name, reported_client_type, connection
  ORDER BY connection NULLS FIRST, logins DESC;
 ```
 
-Rows with a null `connection` are still using the account URL. Snowflake OAuth tokens are account-specific: users re-authenticate after a redirect unless the OAuth security integration is replicated (it is, in this configuration).
+Rows with a null `connection` are still using the account URL. Account Usage lags up to 2 hours.
+
+Snowflake OAuth users do not re-authenticate after a redirect because the integration is replicated. External OAuth users may need to, unless your authorization server issues refresh tokens. Custom OIDC (`OIDC_PROVIDER='CUSTOM'`) is not Client Redirect-aware: run `DESC INTEGRATION` in Azure and register its `OIDC_REDIRECT_URIS` with your IdP before cutover.
 
 ## Cut over (migration or DR test)
 
-Section C of [`05_verify_and_cutover.sql`](sql/05_verify_and_cutover.sql), run in Azure:
+Section C of [`05_verify_and_cutover.sql`](sql/05_verify_and_cutover.sql). Read-only mode on the primary closes the gap between the last refresh and promotion, so no writes are lost:
 
-1. `ALTER FAILOVER GROUP ACCOUNT_FG SUSPEND;` then wait for the running refresh to finish. Don't cancel a refresh that is in a `SECONDARY_DOWNLOADING_*` phase.
-2. `ALTER FAILOVER GROUP ACCOUNT_FG PRIMARY;` and `ALTER CONNECTION PRIMARY_CONN PRIMARY;`
-3. In AWS, now the secondary: `ALTER FAILOVER GROUP ACCOUNT_FG RESUME;` to keep a live fallback.
-4. Through the connection URL: `SELECT CURRENT_REGION();` should return your Azure region.
+1. In AWS: `ALTER FAILOVER GROUP ACCOUNT_FG SET READ_ONLY = TRUE;` and cancel running writers. Reads keep working; tasks, pipes, and alerts stop being scheduled.
+2. In Azure: confirm `is_primary_read_only` is TRUE in `SHOW FAILOVER GROUPS`, then run `ALTER FAILOVER GROUP ACCOUNT_FG REFRESH;` and wait for it to complete.
+3. In Azure: `ALTER FAILOVER GROUP ACCOUNT_FG PRIMARY;` and `ALTER CONNECTION PRIMARY_CONN PRIMARY;`. The read-only flag on AWS clears automatically.
+4. In Azure: check dynamic tables; the first refresh after failover can be a full refresh.
+5. In AWS, now the secondary: `ALTER FAILOVER GROUP ACCOUNT_FG RESUME;` to keep a live fallback.
+6. Through the connection URL: `SELECT CURRENT_REGION();` should return your Azure region.
+
+To abort before step 3, run `ALTER FAILOVER GROUP ACCOUNT_FG UNSET READ_ONLY;` in AWS. For an unplanned DR failover (AWS unreachable), skip steps 1 and 2 and accept that changes since the last refresh are lost.
 
 To fail back, run the same two `PRIMARY` statements in AWS. To finish a migration, drop the secondary group in AWS, then retire the account.
 
@@ -95,7 +111,7 @@ To fail back, run the same two `PRIMARY` statements in AWS. To finish a migratio
 
 ## Cost
 
-Replication compute and data transfer are both billed in the **target** (Azure) account. The transfer rate is set by the **source** (AWS) region. The first refresh copies the full account. After that, cost scales with how much data changes and how often you refresh. The Azure account also pays storage for the replica, plus background maintenance for materialized views and search optimization. You are charged even for a refresh that fails, but data copied before the failure is reused if you retry within 14 days. Track it in the Azure account with `SNOWFLAKE.ACCOUNT_USAGE.REPLICATION_GROUP_USAGE_HISTORY` (query in step 5). Suspending refreshes stops the charges. See [Understanding replication cost](https://docs.snowflake.com/en/user-guide/account-replication-cost).
+Replication compute and data transfer are both billed in the **target** (Azure) account. The transfer rate is set by the **source** (AWS) region. The first refresh copies the full account. After that, cost scales with how much data changes and how often you refresh. The Azure account also pays storage for the replica, plus background maintenance for materialized views and search optimization. You are charged even for a refresh that fails, but data copied before the failure is reused if you retry within 14 days. Track it in the Azure account with `SNOWFLAKE.ACCOUNT_USAGE.REPLICATION_GROUP_USAGE_HISTORY` (query in step 5). Suspending refreshes stops the charges. Billing also depends on the refresh mode: Optimized Refresh and RPO Assurance are billed differently from the classic mode used here. See [Understanding replication cost](https://docs.snowflake.com/en/user-guide/account-replication-cost).
 
 ## Related Guides
 

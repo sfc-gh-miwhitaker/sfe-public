@@ -87,7 +87,7 @@ returns findings with file locations and sources rather than repository edits.
 - Official metrics should prefer governed certified sources, with grain and policy scope documented
 - Certification uses the GA `SNOWFLAKE.TAGS.CERTIFICATION_STATUS`; the legacy `SNOWFLAKE.CORE` tag is planned for deprecation
 - Analyst evaluations withhold all selected VQRs together; selecting all leaves no VQR guidance, so compare runs using the same recorded selection
-- The `v1` judge (`claude-4-sonnet`) is end-of-life; describe BCR-2442 default changes only as announced, and recommend explicit versions and models
+- The `v1` judge (`claude-4-sonnet`) is end-of-life; BCR-2442 was released 2026-10-13 (defaults are now `v3` and `claude-sonnet-4-6` with `openai-gpt-5.4` fallback). Still recommend explicit versions and models for reproducibility.
 - Semantic-view optimization is Preview and reruns each VQR up to four times on the selected warehouse
 - Metric failures identify investigation paths, not unique root causes
 - Judge retirement can invalidate pinned evaluations; check system metric versions and custom models separately

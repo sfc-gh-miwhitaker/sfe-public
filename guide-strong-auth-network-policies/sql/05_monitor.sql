@@ -8,8 +8,9 @@
 
   WHAT IT RETURNS:
     1. Sign-ins rejected in the last 7 days, grouped by user, IP, and error.
-    2. Service users whose programmatic access tokens expire within 14 days.
-       An expired token fails exactly like a blocked IP; rotate early.
+    2. Service users whose programmatic access tokens and key pairs expire
+       within 14 days. An expired credential fails exactly like a blocked IP;
+       rotate early.
     3. Service users still able to sign in with no network policy at all.
 
   PREREQUISITES:
@@ -41,6 +42,7 @@ SELECT
     first_authentication_factor,
     error_code,
     error_message,
+    ANY_VALUE(login_details) AS sample_login_details,
     COUNT(*)              AS attempts,
     MIN(event_timestamp)  AS first_attempt,
     MAX(event_timestamp)  AS last_attempt
@@ -52,17 +54,18 @@ GROUP BY user_name, client_ip, reported_client_type, first_authentication_factor
 ORDER BY blocked_by_network_policy DESC, attempts DESC;
 
 ------------------------------------------------------------------------------
--- 2. Tokens expiring soon.
+-- 2. Tokens and key pairs expiring soon.
 ------------------------------------------------------------------------------
 SELECT
     user_name,
-    name             AS token_name,
+    name             AS credential_name,
+    type             AS credential_type,
     status,
     expiration_date,
     DATEDIFF('day', CURRENT_TIMESTAMP(), expiration_date) AS days_left,
     last_used_on
 FROM SNOWFLAKE.ACCOUNT_USAGE.CREDENTIALS
-WHERE type = 'PAT'
+WHERE type IN ('PAT', 'KEYPAIR')
   AND status = 'ACTIVE'
   AND expiration_date < DATEADD('day', 14, CURRENT_TIMESTAMP())
 ORDER BY expiration_date;
@@ -78,6 +81,10 @@ WHERE u.deleted_on IS NULL
   AND NOT EXISTS (
         SELECT 1 FROM SNOWFLAKE.ACCOUNT_USAGE.POLICY_REFERENCES AS p
         WHERE p.policy_kind = 'NETWORK_POLICY'
-          AND (p.ref_entity_domain = 'ACCOUNT'
-               OR (p.ref_entity_domain = 'USER' AND p.ref_entity_name = u.name)))
+          AND p.ref_entity_domain = 'USER'
+          AND p.ref_entity_name = u.name)
+  AND NOT EXISTS (
+        SELECT 1 FROM SNOWFLAKE.ACCOUNT_USAGE.POLICY_REFERENCES AS p
+        WHERE p.policy_kind = 'NETWORK_POLICY'
+          AND p.ref_entity_domain = 'ACCOUNT')
 ORDER BY u.last_success_login DESC NULLS LAST;

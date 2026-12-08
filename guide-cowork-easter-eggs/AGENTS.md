@@ -15,7 +15,7 @@ guide-cowork-easter-eggs/
   AGENTS.md        - This file
 ```
 
-The guide is organized by **surprise value** — features ranked from most-overlooked to best-known, not alphabetically. The `## Start Here` section routes readers to the right entry point for their context (demo prep, customer rollout, enterprise config).
+The guide is organized by **surprise value**: features ranked from most-overlooked to best-known, not alphabetically. The `## Start Here` section routes readers to the right entry point for their context (demo prep, customer rollout, enterprise config).
 
 ## Conventions
 
@@ -31,7 +31,7 @@ The guide is organized by **surprise value** — features ranked from most-overl
 pre-commit run --files guide-cowork-easter-eggs/README.md
 
 # Verify guide renders cleanly (no broken links, badge format)
-# Open README.md in a Markdown previewer — no deploy step needed
+# Open README.md in a Markdown previewer; no deploy step needed
 ```
 
 ## When Updating This Guide

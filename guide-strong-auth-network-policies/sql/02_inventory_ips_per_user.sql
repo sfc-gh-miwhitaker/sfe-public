@@ -163,7 +163,8 @@ WITH service_user_logins AS (
         l.first_authentication_factor,
         l.is_success,
         l.error_code,
-        l.error_message
+        l.error_message,
+        l.login_details
     FROM SNOWFLAKE.ACCOUNT_USAGE.LOGIN_HISTORY AS l
     JOIN SNOWFLAKE.ACCOUNT_USAGE.USERS AS u
       ON u.name = l.user_name AND u.deleted_on IS NULL
@@ -177,6 +178,7 @@ SELECT
     client_ip,
     error_code,
     error_message,
+    ANY_VALUE(login_details) AS sample_login_details,
     COUNT(*)              AS attempts,
     MAX(event_timestamp)  AS last_attempt
 FROM service_user_logins

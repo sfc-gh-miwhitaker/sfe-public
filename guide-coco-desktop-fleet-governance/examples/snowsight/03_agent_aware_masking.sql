@@ -4,7 +4,8 @@
  * Guide: guide-coco-desktop-fleet-governance (Expires: 2027-01-29)
  *
  * SYS_CONTEXT('SNOWFLAKE$CURRENT', 'IS_AGENT_ACTIVATED') is TRUE when CoCo (or another agent)
- * runs the query. The cast to BOOLEAN works whether the function returns VARCHAR or BOOLEAN.
+ * runs the query. It returns VARCHAR 'TRUE'/'FALSE', or BOOLEAN with the 2026_06 bundle;
+ * the cast to BOOLEAN works for both.
  * The RSS in 02 controls which databases and operations an agent reaches; this controls
  * which column values it sees inside them. Uses a demo table with invented rows.
  */
