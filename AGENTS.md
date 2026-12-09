@@ -107,6 +107,8 @@ Each guide in this path is standalone — no required reading order.
 
 - `guide-strong-auth-network-policies`: single-factor password deprecation for service users: find at-risk users, inventory client IPs per user from LOGIN_HISTORY, draft one reviewed network rule and policy per user, use the Network Policy Advisor and dry run safely, attach before swapping credentials, issue a PAT (which needs a network policy by default) or key pair, cut over to TYPE=SERVICE, and monitor blocks and token expiry
 
+- `guide-secure-data-sharing-franchise`: zero-copy sharing taught as a franchisor to franchisee system: provider and consumer accounts, secure views over a private schema filtered by `CURRENT_ACCOUNT()` against an entitlement table, provider-side simulation, tiered database roles, reverse shares, reader accounts, private listings with auto-fulfillment, who pays, and revocation, with a Mermaid diagram per section and an offline teaching board
+
 **Belongs here if:** the guide's primary job is enforcing access boundaries, establishing
 identity federation, or feeding an audit or SIEM system.
 

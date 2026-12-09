@@ -1,4 +1,4 @@
-![Projects](https://img.shields.io/badge/Projects-14-blue)
+![Projects](https://img.shields.io/badge/Projects-15-blue)
 ![Status](https://img.shields.io/badge/Status-Active-success)
 
 # Snowflake SE Community Guides and Examples
@@ -90,6 +90,7 @@ Each project is listed once below. Some serve more than one goal in Start Here.
 | [Find, tag, and mask PII automatically](guide-pii-auto-classification/) | Classify sensitive columns with native classification, map findings to your own tag, and mask every tagged column, in the Trust Center or SQL. | Classification, PII, tags, masking, Trust Center |
 | [Govern a CoCo Desktop rollout](guide-coco-desktop-fleet-governance/) | Roll CoCo out to managed laptops: decide who gets it, cap what the agent can do in Snowflake, lock laptop folders through MDM, audit every local tool call, and see how each control is bypassed. | CoCo, MDM, PPPC, managed settings, restricted session scope, observability |
 | [Network policies for the strong auth deadline](guide-strong-auth-network-policies/) | Build one reviewed network policy per service user from login history, then move each one off its password to a PAT or key pair. | Strong authentication, network policies, PAT, service users |
+| [Secure Data Sharing as a franchise system](guide-secure-data-sharing-franchise/) | Teach and build zero-copy sharing from a franchisor to its franchisees: one share, secure views filtered per account, tiered database roles, reader accounts, and cross-region listings, with a diagram for each idea. | Secure Data Sharing, shares, secure views, reader accounts, listings |
 
 ### Capabilities
 
