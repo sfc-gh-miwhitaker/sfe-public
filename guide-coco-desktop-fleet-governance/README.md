@@ -1,6 +1,6 @@
 ![Guide](https://img.shields.io/badge/Type-Guide-blue)
 ![No Deploy](https://img.shields.io/badge/Deploy-None-lightgrey)
-![Expires](https://img.shields.io/badge/Expires-2027--01--29-orange)
+![Expires](https://img.shields.io/badge/Expires-2027--01--22-orange)
 ![Status](https://img.shields.io/badge/Status-Active-success)
 
 # Govern a CoCo Desktop Rollout
@@ -11,7 +11,7 @@ The question that starts this guide usually sounds narrow: "As an admin, can I s
 
 Pair-programmed by SE Community + Cortex Code
 
-**Created:** 2026-11-30 | **Last verified:** 2026-11-30 | **Expires:** 2027-01-29 | **Status:** ACTIVE
+**Created:** 2026-11-30 | **Last verified:** 2026-11-30 | **Expires:** 2027-01-22 | **Status:** ACTIVE
 
 > **No support provided.** Reference only; validate before production use.
 

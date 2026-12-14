@@ -1,6 +1,6 @@
 ![Guide](https://img.shields.io/badge/Type-Guide-blue)
 ![No Deploy](https://img.shields.io/badge/Deploy-None-lightgrey)
-![Expires](https://img.shields.io/badge/Expires-2027--01--31-orange)
+![Expires](https://img.shields.io/badge/Expires-2027--01--22-orange)
 ![Status](https://img.shields.io/badge/Status-Active-success)
 
 # Horizon Context + Cortex Sense: The Context Stack Explained
@@ -8,7 +8,7 @@
 [Horizon Context](https://docs.snowflake.com/en/user-guide/snowflake-horizon/horizon-context) collects, enriches, and activates metadata across Snowflake and external systems. Its October 12, 2026 preview adds metadata connectors (20 sources are listed in the connector catalog as of December 2) and external metadata curation. This guide separates those documented capabilities from the announced [Cortex Sense](https://www.snowflake.com/en/blog/enterprise-ai-agents-grounded-context/) runtime layer, and explains why metadata visibility, data access, and agent tool configuration are different controls.
 
 **Audience:** Data engineers, data stewards, and platform owners connecting their data estate and evaluating context for AI applications.
-**Created:** 2026-07-09 | **Last updated:** 2026-12-02 | **Expires:** 2027-01-31 | **Status:** ACTIVE
+**Created:** 2026-07-09 | **Last updated:** 2026-12-02 | **Expires:** 2027-01-22 | **Status:** ACTIVE
 
 **Last verified:** 2026-12-02 (connector catalog, metadata access control, connector security, comment propagation, inaccessible-tool handling, Autopilot import from connectors, and the release-note feed through December 2); operational architecture and collection paths: 2026-10-15; full-guide review: 2026-09-29.
 

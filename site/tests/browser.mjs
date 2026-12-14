@@ -21,6 +21,7 @@ await page.route('**/*', request => {
 });
 try {
   await page.goto(base);
+  if (active.length) {
   await page.locator('#reader-query').fill(active.includes('guide-powerbi-oauth') ? 'Power BI' : active[0].replace(/^(guide|demo)-/, '').split('-')[0]);
   await page.locator('#reader-results a').first().waitFor();
   assert(await page.locator('#reader-results a').count() > 0);
@@ -33,6 +34,7 @@ try {
   assert(await page.locator('#reader-results').isVisible(), 'ArrowDown must reopen results');
   await page.keyboard.press('ArrowUp');
   assert(await page.locator('#reader-query').evaluate(element => element === document.activeElement));
+  }
   if (active.includes('guide-snowflake-firewall-allowlist')) {
     await page.locator('#reader-query').fill('OCSP');
     assert(await page.locator('#reader-results a[href$="/guide-snowflake-firewall-allowlist/"]').count(), 'Non-pilot full text must be searchable');

@@ -4,7 +4,7 @@
 
 Pair-programmed by SE Community + Cortex Code
 
-**Created:** 2026-11-30 | **Last verified:** 2026-11-30 | **Expires:** 2027-01-29 | **Status:** ACTIVE
+**Created:** 2026-11-30 | **Last verified:** 2026-11-30 | **Expires:** 2027-01-22 | **Status:** ACTIVE
 
 ## One-Sentence Version
 

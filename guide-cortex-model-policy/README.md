@@ -1,6 +1,6 @@
 ![Guide](https://img.shields.io/badge/Type-Guide-blue)
 ![No Deploy](https://img.shields.io/badge/Deploy-None-lightgrey)
-![Expires](https://img.shields.io/badge/Expires-2027--02--06-orange)
+![Expires](https://img.shields.io/badge/Expires-2027--01--22-orange)
 ![Status](https://img.shields.io/badge/Status-Active-success)
 
 # Choose Which AI Models Your Snowflake Users Can Use
@@ -11,7 +11,7 @@ Your organization decides which models it approves. Use Snowflake's model applic
 
 Pair-programmed by SE Community + Cortex Code
 
-**Created:** 2026-10-06 | **Last verified:** 2026-12-08 | **Expires:** 2027-02-06 | **Status:** ACTIVE
+**Created:** 2026-10-06 | **Last verified:** 2026-12-08 | **Expires:** 2027-01-22 | **Status:** ACTIVE
 
 > **No support provided.** Reference only; validate before production use.
 

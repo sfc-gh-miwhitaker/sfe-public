@@ -1,7 +1,7 @@
 /*
  * 01_access.sql: who can use CoCo, and default guidance for every session.
  * Pair-programmed by SE Community + Cortex Code
- * Guide: guide-coco-desktop-fleet-governance (Expires: 2027-01-29)
+ * Guide: guide-coco-desktop-fleet-governance (Expires: 2027-01-22)
  *
  * Run section by section in a Snowsight worksheet as ACCOUNTADMIN.
  * The CoCo Admin page (AI & ML > CoCo Admin) makes the same kinds of grants and profile;

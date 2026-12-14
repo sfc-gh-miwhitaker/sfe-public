@@ -21,6 +21,7 @@ class ExpiryTests(unittest.TestCase):
         previous = Path.cwd()
         os.chdir(self.temp.name)
         self.addCleanup(os.chdir, previous)
+        self.addCleanup(setattr, expiry, 'TODAY_OVERRIDE', None)
         Path('site').mkdir()
         Path('site/retired.json').write_text('{"projects":{}}')
         Path('guide-old').mkdir()
@@ -32,25 +33,56 @@ class ExpiryTests(unittest.TestCase):
         Path('README.md').write_text('Projects-2\n| [Readable name](guide-old/) | Old | Tags |\n| **Goal** | [Start](guide-old/) | Next |\n')
         Path('AGENTS.md').write_text('- `guide-old` - Old\n- `guide-current` - Current\n')
 
-    def test_archive_records_routes_and_removes_catalog_entry(self):
+    def test_tombstone_records_routes_and_removes_catalog_entry(self):
         self.assertEqual(expiry.find_expired_projects(), ['guide-old'])
-        expiry.archive_projects(['guide-old'])
+        expiry.tombstone_projects(['guide-old'], ('owner/repo', 'fakesha0'))
         expiry.update_readme(['guide-old'])
         data = json.loads(Path('site/retired.json').read_text())['projects']['guide-old']
         self.assertIn('/guide-old/workbook.html', data['routes'])
         self.assertIn('/guide-old/README.html', data['routes'])
         self.assertNotIn('/guide-old/AGENTS.md', data['routes'])
-        self.assertTrue(Path('_archive/guide-old/README.md').exists())
+        self.assertEqual([p.name for p in Path('guide-old').iterdir()], ['README.md'])
+        tombstone = Path('guide-old/README.md').read_text()
+        self.assertTrue(tombstone.startswith(expiry.TOMBSTONE_MARKER))
+        self.assertIn('# Old (retired)', tombstone)
+        self.assertIn('https://github.com/owner/repo/tree/fakesha0/guide-old', tombstone)
+        self.assertIn('Pair-programmed by SE Community + Cortex Code', tombstone)
+        self.assertFalse(Path('_archive').exists())
         self.assertNotIn('(guide-old/)', Path('README.md').read_text())
         self.assertIn('Projects-1', Path('README.md').read_text())
         self.assertNotIn('guide-old', Path('AGENTS.md').read_text())
 
-    def test_existing_archive_is_not_overwritten(self):
-        Path('_archive/guide-old').mkdir(parents=True)
-        with self.assertRaises(RuntimeError):
-            expiry.archive_projects(['guide-old'])
-        self.assertTrue(Path('guide-old/README.md').exists())
+    def test_tombstones_are_not_active_or_expired_again(self):
+        expiry.tombstone_projects(['guide-old'])
+        self.assertEqual([p.name for p in expiry.active_projects()], ['guide-current'])
+        self.assertEqual(expiry.find_expired_projects(), [])
+        self.assertNotIn('Last maintained version', Path('guide-old/README.md').read_text())
 
+    def test_last_project_writes_terminal_readme(self):
+        with patch('sys.argv', ['expire-projects.py', '--today', '3000-01-01']), \
+                patch.object(expiry, 'validate_policy'), \
+                patch.object(expiry, 'source_ref', return_value=('owner/repo', 'fakesha0')):
+            expiry.main()
+        self.assertEqual(expiry.active_projects(), [])
+        readme = Path('README.md').read_text()
+        self.assertIn('(retired)', readme)
+        self.assertIn('**Retired:** 3000-01-01', readme)
+        self.assertIn('https://github.com/owner/repo/tree/fakesha0', readme)
+
+    def test_retire_named_project_early(self):
+        with patch('sys.argv', ['expire-projects.py', '--retire', 'guide-current']), \
+                patch.object(expiry, 'validate_policy'), \
+                patch.object(expiry, 'source_ref', return_value=None):
+            expiry.main()
+        self.assertTrue(expiry.is_tombstone('guide-current'))
+        self.assertTrue(expiry.is_tombstone('guide-old'))
+
+    def test_retire_rejects_unknown_project(self):
+        with patch('sys.argv', ['expire-projects.py', '--retire', 'guide-missing']), \
+                patch.object(expiry, 'validate_policy'):
+            with self.assertRaises(SystemExit):
+                expiry.main()
+        self.assertFalse(expiry.is_tombstone('guide-old'))
     def policy_fixture(self, reviewed='2026-09-01', deadline='2026-10-31', basis='verified'):
         Path('guide-current/README.md').unlink()
         label = 'Last verified' if basis == 'verified' else 'Review baseline'
@@ -58,17 +90,9 @@ class ExpiryTests(unittest.TestCase):
             f'![Expires](https://img.shields.io/badge/Expires-{deadline.replace("-", "--")}-orange)\n'
             f'**{label}:** {reviewed} | **Expires:** {deadline} | **Status:** ACTIVE\n')
 
-    def test_dated_archive_preserves_previous_revision(self):
-        Path('_archive/guide-old').mkdir(parents=True)
-        Path('_archive/guide-old/README.md').write_text('previous archive')
-        with patch.object(expiry, 'utc_today', return_value=date(2026, 10, 6)):
-            expiry.archive_projects(['guide-old'], preserve_previous=True)
-        self.assertEqual(Path('_archive/guide-old/README.md').read_text(), 'previous archive')
-        self.assertTrue(Path('_archive/guide-old-2026-10-06/README.md').is_file())
-
-    def test_archive_does_not_change_local_only_ignore_rules(self):
+    def test_tombstone_does_not_change_local_only_ignore_rules(self):
         Path('.gitignore').write_text('_archive/\n')
-        expiry.archive_projects(['guide-old'])
+        expiry.tombstone_projects(['guide-old'])
         self.assertEqual(Path('.gitignore').read_text(), '_archive/\n')
 
     def test_sixty_days_and_on_date_retirement(self):
@@ -151,14 +175,13 @@ class ExpiryTests(unittest.TestCase):
         Path('AGENTS.md').write_text('- `guide-old` - retired\n  continuation\n  another line\n\n- `guide-current` - retain\n  retained continuation\n')
         Path('site/publication.json').write_text(json.dumps({'pilot': ['guide-old', 'guide-current'],
             'extraFiles': ['guide-old/workbook.html', 'guide-current/extra.md']}))
-        expiry.archive_projects(['guide-old'])
+        expiry.tombstone_projects(['guide-old'])
         expiry.update_readme(['guide-old'])
         self.assertNotIn('another line', Path('AGENTS.md').read_text())
         self.assertIn('retained continuation', Path('AGENTS.md').read_text())
         settings = json.loads(Path('site/publication.json').read_text())
         self.assertEqual(settings['pilot'], ['guide-current'])
         self.assertEqual(settings['extraFiles'], ['guide-current/extra.md'])
-        self.assertIn('**Archived:**', Path('_archive/guide-old/README.md').read_text())
 
     def test_only_project_directories_are_eligible(self):
         Path('docs').mkdir()

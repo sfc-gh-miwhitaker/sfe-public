@@ -1,6 +1,6 @@
 /*==============================================================================
   Secure Data Sharing: Franchisor to Franchisee walkthrough
-  Pair-programmed by SE Community + Cortex Code | Expires: 2027-02-07
+  Pair-programmed by SE Community + Cortex Code | Expires: 2027-01-22
 
   INSTRUCTIONS: Snowsight > new SQL worksheet > paste > Run All (about 1 minute).
   No edits needed. Runs entirely in ONE account (the franchisor / HQ).
@@ -18,13 +18,13 @@
 ==============================================================================*/
 
 SELECT
-    '2027-02-07'::DATE AS expiration_date,
+    '2027-01-22'::DATE AS expiration_date,
     CURRENT_DATE() AS today,
-    DATEDIFF('day', CURRENT_DATE(), '2027-02-07'::DATE) AS days_remaining,
+    DATEDIFF('day', CURRENT_DATE(), '2027-01-22'::DATE) AS days_remaining,
     CASE
-        WHEN DATEDIFF('day', CURRENT_DATE(), '2027-02-07'::DATE) < 0
+        WHEN DATEDIFF('day', CURRENT_DATE(), '2027-01-22'::DATE) < 0
             THEN 'EXPIRED - re-check syntax against current docs before using.'
-        WHEN DATEDIFF('day', CURRENT_DATE(), '2027-02-07'::DATE) <= 7
+        WHEN DATEDIFF('day', CURRENT_DATE(), '2027-01-22'::DATE) <= 7
             THEN 'EXPIRING SOON - verify against current docs.'
         ELSE 'ACTIVE'
     END AS guide_status;
@@ -42,7 +42,7 @@ CREATE WAREHOUSE IF NOT EXISTS SFE_SDS_FRANCHISE_WH
 USE WAREHOUSE SFE_SDS_FRANCHISE_WH;
 
 CREATE DATABASE IF NOT EXISTS SFE_FRANCHISE_HQ
-    COMMENT = 'Franchisor (HQ) data for the Secure Data Sharing guide. Expires 2027-02-07';
+    COMMENT = 'Franchisor (HQ) data for the Secure Data Sharing guide. Expires 2027-01-22';
 CREATE SCHEMA IF NOT EXISTS SFE_FRANCHISE_HQ.PRIVATE
     COMMENT = 'Base tables and the entitlement map. Never granted to a share.';
 CREATE SCHEMA IF NOT EXISTS SFE_FRANCHISE_HQ.SHARED
@@ -171,7 +171,7 @@ ALTER SESSION UNSET SIMULATED_DATA_SHARING_CONSUMER;
 USE ROLE ACCOUNTADMIN;
 
 CREATE SHARE IF NOT EXISTS SFE_FRANCHISE_SHARE
-    COMMENT = 'Franchisor to franchisee package. Secure views only. Expires 2027-02-07';
+    COMMENT = 'Franchisor to franchisee package. Secure views only. Expires 2027-01-22';
 
 GRANT USAGE ON DATABASE SFE_FRANCHISE_HQ TO SHARE SFE_FRANCHISE_SHARE;
 GRANT DATABASE ROLE SFE_FRANCHISE_HQ.OPS_READER TO SHARE SFE_FRANCHISE_SHARE;

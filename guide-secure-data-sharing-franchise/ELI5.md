@@ -2,7 +2,7 @@
 
 > Simplified from: [README.md](README.md)
 
-Pair-programmed by SE Community + Cortex Code | **Expires:** 2027-02-07
+Pair-programmed by SE Community + Cortex Code | **Expires:** 2027-01-22
 
 ## One-Sentence Version
 

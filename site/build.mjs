@@ -20,7 +20,8 @@ const staging = path.join(build, 'source');
 export function discover(repository = root) {
   return fs.readdirSync(repository, {withFileTypes: true})
     .filter(entry => entry.isDirectory() && /^(guide|demo|tool)-[a-z0-9-]+$/.test(entry.name)
-      && fs.existsSync(path.join(repository, entry.name, 'README.md')))
+      && fs.existsSync(path.join(repository, entry.name, 'README.md'))
+      && !fs.readFileSync(path.join(repository, entry.name, 'README.md'), 'utf8').startsWith('<!-- sfe-tombstone -->'))
     .map(entry => entry.name).sort();
 }
 
@@ -240,7 +241,10 @@ async function main() {
       const toc = pilot ? `<details class="reader-toc"><summary>On this page</summary><ul>${headings.map(heading => `<li><a href="#${heading.id}">${escapeHtml(heading.title)}</a></li>`).join('')}</ul></details>` : '';
       const created = markdown.match(/\*\*Created:\*\*\s*(\d{4}-\d{2}-\d{2})/)?.[1];
       const expires = markdown.match(/\*\*Expires:\*\*\s*(\d{4}-\d{2}-\d{2})/)?.[1];
-      const notice = pilot ? `<div class="reader-notice">Reader-layout pilot. ${created ? `Source created: ${created}. ` : ''}${expires ? `Review due: ${expires}. ` : ''}Technical verification dates remain those stated in the guide.</div>` : '';
+      const pilotNotice = pilot ? `<div class="reader-notice">Reader-layout pilot. ${created ? `Source created: ${created}. ` : ''}${expires ? `Review due: ${expires}. ` : ''}Technical verification dates remain those stated in the guide.</div>` : '';
+      // Shown by reader.js once the date passes, so stale pages warn readers even if CI never runs again.
+      const expiryNotice = expires && project !== 'README.md' ? `<div class="reader-notice reader-expired" data-expires="${expires}" hidden>This guide expired on ${expires} and is no longer maintained. Its instructions may be out of date.</div>` : '';
+      const notice = expiryNotice + pilotNotice;
       let body = document('body').html();
       page(file, file === 'README.md' ? 'Start here' : title, `${notice}${toc}<div class="reader-tools"><a href="${sourceUrl}${file}">View source</a><a href="${config.baseurl}/#projects">All projects</a></div>${body}`, {
         nav_exclude: !(summary && file === `${project}/README.md`) && file !== 'README.md',

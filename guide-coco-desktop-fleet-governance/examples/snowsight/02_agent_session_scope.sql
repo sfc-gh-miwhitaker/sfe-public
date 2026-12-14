@@ -1,7 +1,7 @@
 /*
  * 02_agent_session_scope.sql: a privilege ceiling for every CoCo session.
  * Pair-programmed by SE Community + Cortex Code
- * Guide: guide-coco-desktop-fleet-governance (Expires: 2027-01-29)
+ * Guide: guide-coco-desktop-fleet-governance (Expires: 2027-01-22)
  *
  * A Restricted Session Scope (RSS) on a session policy applies only while an agent is active
  * (CoCo CLI, Desktop, or Snowsight; CoWork; managed MCP). It caps what the agent can do with
@@ -17,10 +17,10 @@ USE ROLE ACCOUNTADMIN;
 CREATE DATABASE IF NOT EXISTS SNOWFLAKE_EXAMPLE
   COMMENT = 'DEMO: shared database for SE Community examples';
 CREATE SCHEMA IF NOT EXISTS SNOWFLAKE_EXAMPLE.COCO_FLEET_GOVERNANCE
-  COMMENT = 'DEMO: CoCo fleet governance examples (Expires: 2027-01-29)';
+  COMMENT = 'DEMO: CoCo fleet governance examples (Expires: 2027-01-22)';
 
 CREATE RESTRICTED SESSION SCOPE IF NOT EXISTS SNOWFLAKE_EXAMPLE.COCO_FLEET_GOVERNANCE.COCO_AGENT_SCOPE
-  COMMENT = 'DEMO: CoCo agent ceiling, read plus AI, personal-database writes, no admin roles (Expires: 2027-01-29)'
+  COMMENT = 'DEMO: CoCo agent ceiling, read plus AI, personal-database writes, no admin roles (Expires: 2027-01-22)'
   AS $$
 extend: [SNOWFLAKE$DATA_READ_WITH_AI]
 privilege_scopes:
@@ -33,7 +33,7 @@ $$;
 
 CREATE SESSION POLICY IF NOT EXISTS SNOWFLAKE_EXAMPLE.COCO_FLEET_GOVERNANCE.COCO_AGENT_SESSION_POLICY
   AGENT_RESTRICTED_SESSION_SCOPE = 'SNOWFLAKE_EXAMPLE.COCO_FLEET_GOVERNANCE.COCO_AGENT_SCOPE'
-  COMMENT = 'DEMO: applies COCO_AGENT_SCOPE whenever an agent is active (Expires: 2027-01-29)';
+  COMMENT = 'DEMO: applies COCO_AGENT_SCOPE whenever an agent is active (Expires: 2027-01-22)';
 
 DESCRIBE RESTRICTED SESSION SCOPE SNOWFLAKE_EXAMPLE.COCO_FLEET_GOVERNANCE.COCO_AGENT_SCOPE;
 

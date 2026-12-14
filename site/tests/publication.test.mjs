@@ -32,6 +32,25 @@ test('publication includes reader files and excludes development files', () => {
   } finally { fs.rmSync(root, {recursive: true, force: true}); }
 });
 
+test('tombstoned projects leave the catalog but keep their folder', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'sfe-tombstone-'));
+  try {
+    for (const [file, text] of [['guide-live/README.md', '# Live'], ['guide-gone/README.md', '<!-- sfe-tombstone -->\n# Gone (retired)']]) {
+      fs.mkdirSync(path.dirname(path.join(root, file)), {recursive: true});
+      fs.writeFileSync(path.join(root, file), text);
+    }
+    assert.deepEqual(discover(root), ['guide-live']);
+    assert(!publicationFiles(root).some(file => file.startsWith('guide-gone/')));
+  } finally { fs.rmSync(root, {recursive: true, force: true}); }
+});
+
+test('reader pages carry a client-side expiry notice', () => {
+  const build = fs.readFileSync(path.join(site, 'build.mjs'), 'utf8');
+  const reader = fs.readFileSync(path.join(site, '_includes/reader.js'), 'utf8');
+  assert.match(build, /reader-expired" data-expires="\$\{expires\}" hidden/);
+  assert.match(reader, /\.reader-expired\[data-expires\]/);
+});
+
 test('stable routes distinguish rendered guides from raw downloads', () => {
   assert.equal(route('README.md'), '/');
   assert.equal(route('guide-fixture/README.md'), '/guide-fixture/');
@@ -39,14 +58,14 @@ test('stable routes distinguish rendered guides from raw downloads', () => {
   assert.equal(route('guide-fixture/sql/example.sql'), '/guide-fixture/sql/example.sql');
 });
 
-test('real publication boundary excludes hidden and agent files', () => {
+test('real publication boundary excludes hidden and agent files', {skip: discover().length === 0 && 'no active projects'}, () => {
   const files = publicationFiles();
   assert(files.some(file => /^(guide|demo|tool)-[^/]+\/.+\.(html|sql|py|json|ya?ml|csv)$/.test(file)));
   assert(!files.some(file => /(^|\/)(\.|tests\/|AGENTS.md|CLAUDE.md|SKILL.md)/.test(file)));
   assert(discover().length > 0);
 });
 
-test('client guides use host-specific defaults and preserve the VS Code direct path', () => {
+test('client guides use host-specific defaults and preserve the VS Code direct path', {skip: !['guide-claude-code-coco', 'guide-codex-coco'].every(project => discover().includes(project)) && 'client guides retired'}, () => {
   const root = path.join(site, '..');
   const expected = [
     ['guide-claude-code-coco', '## Recommended: AI Kit Plugin', '## Alternative: Native MCP'],
@@ -59,7 +78,6 @@ test('client guides use host-specific defaults and preserve the VS Code direct p
     assert.match(markdown, /marketplace\.visualstudio\.com\/items\?itemName=snowflake\.snowflake-vsc/);
     assert.match(markdown, /not automatic delegation/);
     assert.match(markdown, /\*\*Last verified:\*\* 2026-12-08/);
-    assert.match(markdown, /\*\*Expires:\*\* 2027-02-06/);
     assert(fs.existsSync(path.join(root, project, 'ELI5.md')));
   }
   const codex = fs.readFileSync(path.join(root, 'guide-codex-coco/README.md'), 'utf8');
@@ -70,7 +88,7 @@ test('client guides use host-specific defaults and preserve the VS Code direct p
   assert(!discover().includes('guide-external-harness-coco'));
 });
 
-test('Desktop guide uses local config and publishes only its reader helper', () => {
+test('Desktop guide uses local config and publishes only its reader helper', {skip: !discover().includes('guide-claude-desktop-coco') && 'Desktop guide retired'}, () => {
   const root = path.join(site, '..');
   const guide = fs.readFileSync(path.join(root, 'guide-claude-desktop-coco/README.md'), 'utf8');
   assert.match(guide, /Developer > Edit Config/);

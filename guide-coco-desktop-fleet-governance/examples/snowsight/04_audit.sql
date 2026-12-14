@@ -1,7 +1,7 @@
 /*
  * 04_audit.sql: prove what CoCo did, for a security review.
  * Pair-programmed by SE Community + Cortex Code
- * Guide: guide-coco-desktop-fleet-governance (Expires: 2027-01-29)
+ * Guide: guide-coco-desktop-fleet-governance (Expires: 2027-01-22)
  *
  * CoCo writes prompt and tool-call spans to SNOWFLAKE.LOCAL.AI_OBSERVABILITY_EVENTS in the
  * account that serves the agent (for the CLI, its Agent Connection, which can differ from

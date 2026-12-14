@@ -1,5 +1,9 @@
 /* Pair-programmed by SE Community + Cortex Code */
 document.addEventListener('DOMContentLoaded', () => {
+  const today = new Date().toISOString().slice(0, 10);
+  for (const notice of document.querySelectorAll('.reader-expired[data-expires]')) {
+    if (notice.dataset.expires <= today) notice.hidden = false;
+  }
   const input = document.getElementById('reader-query');
   const results = document.getElementById('reader-results');
   const search = input.closest('.reader-search');

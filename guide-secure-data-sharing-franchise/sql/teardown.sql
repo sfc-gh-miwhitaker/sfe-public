@@ -1,6 +1,6 @@
 /*==============================================================================
   Teardown: Secure Data Sharing franchise guide
-  Pair-programmed by SE Community + Cortex Code | Expires: 2027-02-07
+  Pair-programmed by SE Community + Cortex Code | Expires: 2027-01-22
   Removes only objects created by sql/walkthrough.sql. Dropping the share
   ends every franchisee's access immediately.
 ==============================================================================*/

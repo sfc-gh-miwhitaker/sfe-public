@@ -1,7 +1,7 @@
 /*
  * 99_teardown.sql: remove the demo objects from 02, 03, 04, and 05.
  * Pair-programmed by SE Community + Cortex Code
- * Guide: guide-coco-desktop-fleet-governance (Expires: 2027-01-29)
+ * Guide: guide-coco-desktop-fleet-governance (Expires: 2027-01-22)
  *
  * Keeps SNOWFLAKE_EXAMPLE (shared) and the access controls from 01, which are meant to stay.
  * Run the commented lines only if you also want 01 and 04 removed.

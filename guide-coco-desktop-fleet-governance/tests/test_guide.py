@@ -99,10 +99,10 @@ class ReadmeTests(unittest.TestCase):
             self.assertTrue((ROOT / link).exists(), link)
 
     def test_dates_and_badge_agree(self):
-        self.assertIn("Expires-2027--01--29", README)
-        self.assertIn("**Expires:** 2027-01-29", README)
+        self.assertIn("Expires-2027--01--22", README)
+        self.assertIn("**Expires:** 2027-01-22", README)
         eli5 = (ROOT / "ELI5.md").read_text(encoding="utf-8")
-        self.assertIn("**Expires:** 2027-01-29", eli5)
+        self.assertIn("**Expires:** 2027-01-22", eli5)
 
     def test_no_em_dashes_or_untested_caveats(self):
         for path in [*ROOT.rglob("*.md"), *ROOT.rglob("*.sql"), *ROOT.rglob("*.sh"), *ROOT.rglob("*.ps1")]:

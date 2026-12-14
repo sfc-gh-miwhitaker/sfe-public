@@ -1,6 +1,6 @@
 ![Guide](https://img.shields.io/badge/Type-Guide-blue)
 ![No Deploy](https://img.shields.io/badge/Deploy-None-lightgrey)
-![Expires](https://img.shields.io/badge/Expires-2027--02--07-orange)
+![Expires](https://img.shields.io/badge/Expires-2027--01--22-orange)
 ![Status](https://img.shields.io/badge/Status-Active-success)
 
 # Secure Data Sharing, Explained as a Franchise System
@@ -11,7 +11,7 @@ A teaching guide to Snowflake Secure Data Sharing built on one picture: a restau
 
 Pair-programmed by SE Community + Cortex Code
 
-**Created:** 2026-12-09 | **Last verified:** 2026-12-09 | **Expires:** 2027-02-07 | **Status:** ACTIVE
+**Created:** 2026-12-09 | **Last verified:** 2026-12-09 | **Expires:** 2027-01-22 | **Status:** ACTIVE
 
 > **No support provided.** Reference only; validate before production use.
 

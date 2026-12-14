@@ -1,7 +1,7 @@
 /*
  * 03_agent_aware_masking.sql: hide sensitive columns from agents, not from people.
  * Pair-programmed by SE Community + Cortex Code
- * Guide: guide-coco-desktop-fleet-governance (Expires: 2027-01-29)
+ * Guide: guide-coco-desktop-fleet-governance (Expires: 2027-01-22)
  *
  * SYS_CONTEXT('SNOWFLAKE$CURRENT', 'IS_AGENT_ACTIVATED') is TRUE when CoCo (or another agent)
  * runs the query. It returns VARCHAR 'TRUE'/'FALSE', or BOOLEAN with the 2026_06 bundle;
@@ -13,13 +13,13 @@
 USE ROLE ACCOUNTADMIN;
 
 CREATE SCHEMA IF NOT EXISTS SNOWFLAKE_EXAMPLE.COCO_FLEET_GOVERNANCE
-  COMMENT = 'DEMO: CoCo fleet governance examples (Expires: 2027-01-29)';
+  COMMENT = 'DEMO: CoCo fleet governance examples (Expires: 2027-01-22)';
 
 CREATE TABLE IF NOT EXISTS SNOWFLAKE_EXAMPLE.COCO_FLEET_GOVERNANCE.CUSTOMER_CONTACTS (
   customer_id NUMBER,
   full_name   STRING,
   email       STRING
-) COMMENT = 'DEMO: invented contacts for agent-aware masking (Expires: 2027-01-29)';
+) COMMENT = 'DEMO: invented contacts for agent-aware masking (Expires: 2027-01-22)';
 
 INSERT INTO SNOWFLAKE_EXAMPLE.COCO_FLEET_GOVERNANCE.CUSTOMER_CONTACTS (customer_id, full_name, email)
 SELECT column1, column2, column3
@@ -32,7 +32,7 @@ CREATE MASKING POLICY IF NOT EXISTS SNOWFLAKE_EXAMPLE.COCO_FLEET_GOVERNANCE.MASK
     WHEN SYS_CONTEXT('SNOWFLAKE$CURRENT', 'IS_AGENT_ACTIVATED')::BOOLEAN THEN '***MASKED FOR AGENTS***'
     ELSE val
   END
-  COMMENT = 'DEMO: masks a column whenever an agent runs the query (Expires: 2027-01-29)';
+  COMMENT = 'DEMO: masks a column whenever an agent runs the query (Expires: 2027-01-22)';
 
 ALTER TABLE SNOWFLAKE_EXAMPLE.COCO_FLEET_GOVERNANCE.CUSTOMER_CONTACTS
   MODIFY COLUMN email SET MASKING POLICY SNOWFLAKE_EXAMPLE.COCO_FLEET_GOVERNANCE.MASK_FROM_AGENTS;

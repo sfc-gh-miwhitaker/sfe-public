@@ -1,7 +1,7 @@
 /*
  * 05_profiles_and_skills.sql: ship approved workflows as a profile with a governed skill.
  * Pair-programmed by SE Community + Cortex Code
- * Guide: guide-coco-desktop-fleet-governance (Expires: 2027-01-29)
+ * Guide: guide-coco-desktop-fleet-governance (Expires: 2027-01-22)
  *
  * Split of duties:
  *   - Snowflake admin: creates COCO_PROFILE_ADMIN, decides who reads which skills, certifies.
@@ -24,7 +24,7 @@ GRANT CREATE AGENT ON SCHEMA CORTEX_CODE.CONFIG TO ROLE COCO_PROFILE_ADMIN;
 
 -- A schema for governed skills. Publishing needs CREATE CORTEX EXTENSION on it.
 CREATE SCHEMA IF NOT EXISTS SNOWFLAKE_EXAMPLE.COCO_FLEET_GOVERNANCE
-  COMMENT = 'DEMO: CoCo fleet governance examples (Expires: 2027-01-29)';
+  COMMENT = 'DEMO: CoCo fleet governance examples (Expires: 2027-01-22)';
 GRANT USAGE ON DATABASE SNOWFLAKE_EXAMPLE TO ROLE COCO_PROFILE_ADMIN;
 GRANT USAGE ON SCHEMA SNOWFLAKE_EXAMPLE.COCO_FLEET_GOVERNANCE TO ROLE COCO_PROFILE_ADMIN;
 GRANT CREATE CORTEX EXTENSION ON SCHEMA SNOWFLAKE_EXAMPLE.COCO_FLEET_GOVERNANCE TO ROLE COCO_PROFILE_ADMIN;
@@ -52,7 +52,7 @@ SHOW CORTEX EXTENSIONS IN SCHEMA SNOWFLAKE_EXAMPLE.COCO_FLEET_GOVERNANCE;
 --    Never CREATE OR REPLACE an existing profile: it can change ownership and drop grants.
 CREATE AGENT IF NOT EXISTS CORTEX_CODE.CONFIG.ANALYST_PROFILE
   PROFILE = '{"display_name": "Analyst"}'
-  COMMENT = 'DEMO: team profile with a governed skill (Expires: 2027-01-29)'
+  COMMENT = 'DEMO: team profile with a governed skill (Expires: 2027-01-22)'
   FROM SPECIFICATION
   $$
   models:
